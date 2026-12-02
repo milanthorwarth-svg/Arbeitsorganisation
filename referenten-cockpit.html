@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Referenten-Cockpit</title>
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--panel2:#fafbfc;--text:#1b2230;--muted:#667085;--line:#e3e6eb;--accent:#1f5fd1;--accent-weak:#e8effc;--danger:#b42318;--danger-weak:#fdecea;--warn:#a15c07;--warn-weak:#fef3e2;--ok:#067647;--ok-weak:#e6f5ed;--shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.07);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1217;--panel:#171b22;--panel2:#1c212a;--text:#e5e7eb;--muted:#9aa3b2;--line:#2a303b;--accent:#6ea2ff;--accent-weak:#1a2843;--danger:#ff8a75;--danger-weak:#3a1c17;--warn:#f3b562;--warn-weak:#382810;--ok:#5ccf95;--ok-weak:#11301f;--shadow:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1217;--panel:#171b22;--panel2:#1c212a;--text:#e5e7eb;--muted:#9aa3b2;--line:#2a303b;--accent:#6ea2ff;--accent-weak:#1a2843;--danger:#ff8a75;--danger-weak:#3a1c17;--warn:#f3b562;--warn-weak:#382810;--ok:#5ccf95;--ok-weak:#11301f;--shadow:none;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{font-weight:700;font-size:16px;padding:4px 10px 14px}
+.brand small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{all:unset;cursor:pointer;padding:8px 10px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.nav button:hover{background:var(--panel2)}
+.nav button.on{background:var(--accent-weak);color:var(--accent);font-weight:600}
+.nav .cnt{font-size:12px;color:var(--muted);font-weight:500}
+.nav .cnt.alert{color:var(--danger)}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--muted);padding:0 6px}
+.side-foot .btns{display:flex;gap:6px;flex-wrap:wrap}
+main{padding:22px 28px 60px;min-width:0}
+.top{display:flex;gap:12px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+.top h1{font-size:21px;margin:0;flex:1;min-width:180px}
+.search{position:relative;width:min(340px,100%)}
+.search input{width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+.btn{border:1px solid var(--line);background:var(--panel);padding:7px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--panel2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.danger{color:var(--danger)}
+.btn.sm{padding:3px 9px;font-size:13px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.bar select,.bar input{padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.panel h3{margin:0;font-size:14px;padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.panel h3 .muted{font-weight:400}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{padding:12px 14px}
+.stat b{display:block;font-size:24px;line-height:1.2}
+.stat span{color:var(--muted);font-size:13px}
+.stat.alert b{color:var(--danger)}
+.list{display:flex;flex-direction:column}
+.row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-start;padding:10px 14px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .grow{flex:1 1 180px;min-width:0;cursor:pointer}
+.row .title{font-weight:500;overflow-wrap:anywhere}
+.row.done .title{text-decoration:line-through;color:var(--muted)}
+.row input[type=checkbox]{margin-top:3px;width:16px;height:16px;cursor:pointer;flex:none}
+.row .side{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;margin-left:auto}
+a.btn{text-decoration:none;display:inline-block}
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;color:var(--muted);font-size:12.5px;margin-top:2px}
+.badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--panel2);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.badge.danger{background:var(--danger-weak);color:var(--danger);border-color:transparent}
+.badge.warn{background:var(--warn-weak);color:var(--warn);border-color:transparent}
+.badge.ok{background:var(--ok-weak);color:var(--ok);border-color:transparent}
+.badge.accent{background:var(--accent-weak);color:var(--accent);border-color:transparent}
+.empty{padding:16px 14px;color:var(--muted);font-size:13.5px}
+.muted{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.card:hover{border-color:var(--accent)}
+.card .name{font-weight:600}
+.card a{color:var(--accent);text-decoration:none}
+.card a:hover{text-decoration:underline}
+.snip{white-space:pre-wrap;color:var(--muted);font-size:13px;max-height:7.5em;overflow:hidden;margin:4px 0}
+.quick{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.quick input{flex:1 1 160px;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.quick input[type=date]{flex:none;width:auto}
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 40px);background:var(--panel);color:var(--text)}
+dialog::backdrop{background:rgba(10,14,20,.45)}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:1}
+.mhead h2{margin:0;font-size:17px}
+.mbody{padding:16px 18px}
+.mfoot{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
+.mfoot .left{margin-right:auto}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field.wide{grid-column:1/-1}
+.field>label{font-size:12.5px;color:var(--muted);font-weight:500}
+.field input,.field select,.field textarea{padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);width:100%}
+.field textarea{resize:vertical}
+.checklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px;max-height:160px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px}
+.checklist label{display:flex;gap:6px;align-items:center;font-size:13.5px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;margin-bottom:14px}
+.kv dt{color:var(--muted);font-size:13px}
+.kv dd{margin:0;overflow-wrap:anywhere}
+.kv a{color:var(--accent)}
+.sec{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.box{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.pre{white-space:pre-wrap;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 16px;border-radius:9px;font-size:13.5px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+.prio-hoch{color:var(--danger);font-weight:600}
+.warnline{color:var(--warn)}
+@media (max-width:820px){
+ .app{grid-template-columns:1fr}
+ aside{position:static;height:auto;min-width:0;border-right:0;border-bottom:1px solid var(--line);padding:10px 16px}
+ .brand{padding:4px 0 8px}
+ .nav{flex-direction:row;overflow-x:auto;gap:4px;padding-bottom:4px}
+ .nav button{padding:6px 10px;white-space:nowrap}
+ .side-foot{margin-top:8px;padding:0}
+ main{padding:16px 16px 60px}
+ .form{grid-template-columns:1fr}
+ .kv{grid-template-columns:1fr}
+ .kv dt{margin-top:4px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+ <aside>
+  <div class="brand">Referenten-Cockpit<small>Klinik-Organisation</small></div>
+  <nav class="nav" id="nav"></nav>
+  <div class="side-foot">
+   <div id="backupNote"></div>
+   <div class="btns">
+    <button class="btn sm" data-act="export">Export</button>
+    <button class="btn sm" data-act="import">Import</button>
+    <button class="btn sm" data-act="theme" title="Hell/Dunkel">◐</button>
+   </div>
+   <div id="storageNote"></div>
+  </div>
+ </aside>
+ <main>
+  <div class="top">
+   <h1 id="title"></h1>
+   <div class="search"><input id="q" type="search" placeholder="Suche in allem …" autocomplete="off"></div>
+   <span id="topActions"></span>
+  </div>
+  <div id="view"></div>
+ </main>
+</div>
+<dialog id="modal"><div id="mcontent"></div></dialog>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- Grundlagen ---------- */
+const KEY='referenten-cockpit-v1';
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>{const z=new Date(d);z.setMinutes(z.getMinutes()-z.getTimezoneOffset());return z.toISOString().slice(0,10)};
+const today=()=>iso(new Date());
+const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)};
+const diff=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
+const fmt=s=>{if(!s)return'';const[y,m,d]=s.split('-');return`${d}.${m}.${y}`};
+const fmtLong=s=>new Date(s+'T12:00:00').toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const fmtShort=s=>new Date(s+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'});
+function due(s){
+ if(!s)return'';
+ const n=diff(today(),s);
+ if(n<0)return`<span class="badge danger">überfällig · ${fmt(s)}</span>`;
+ if(n===0)return`<span class="badge warn">heute</span>`;
+ if(n===1)return`<span class="badge warn">morgen</span>`;
+ if(n<=6)return`<span class="badge">${fmtShort(s)}</span>`;
+ return`<span class="badge">${fmt(s)}</span>`;
+}
+
+const ROLES=['Klinikdirektor/in','Stellv. Klinikdirektor/in','Leitende/r Oberarzt/-ärztin','Oberarzt/-ärztin','Facharzt/-ärztin','Assistenzarzt/-ärztin','Pflegedienstleitung','Stationsleitung','Sekretariat','Kaufmännische Leitung','Controlling','Medizincontrolling','Qualitätsmanagement','Personalabteilung','IT','Einkauf','Ärztliche Direktion','Pflegedirektion','Dekanat','Personalrat','Extern'];
+const GREMIEN=['Oberarztbesprechung','Klinikkonferenz','Leitungsrunde','Jour fixe Klinikdirektor/in','M&M-Konferenz','Qualitätszirkel','Budget-/Controllinggespräch','Stationsleitungsrunde','Projektmeeting','Mitarbeitendengespräch'];
+const DEFAULT_SNIPPETS=[
+ {title:'Terminanfrage',category:'Termin',text:'Sehr geehrte/r [Name],\n\nim Auftrag von [Klinikdirektor/in] möchte ich einen Termin zum Thema [Thema] vereinbaren. Wir schlagen folgende Zeitfenster vor:\n- [Datum, Uhrzeit]\n- [Datum, Uhrzeit]\n\nBitte geben Sie mir kurz Bescheid, welcher Termin für Sie passt.\n\nMit freundlichen Grüßen\n[Ihr Name]'},
+ {title:'Freundliche Nachfrage',category:'E-Mail',text:'Sehr geehrte/r [Name],\n\nich komme zurück auf meine Anfrage vom [Datum] zu [Thema]. Für die weitere Planung benötigen wir die Unterlagen bis [Frist]. Bei Rückfragen erreichen Sie mich unter [Durchwahl].\n\nVielen Dank und freundliche Grüße\n[Ihr Name]'},
+ {title:'Bitte um Stellungnahme',category:'Stellungnahme',text:'Sehr geehrte/r [Name],\n\nanbei erhalten Sie [Dokument] mit der Bitte um Prüfung und eine kurze Stellungnahme bis [Frist]. Ihre Rückmeldung fließt in die Vorlage für [Gremium] am [Datum] ein.\n\nMit freundlichen Grüßen\n[Ihr Name]'},
+ {title:'Protokollversand',category:'Protokoll',text:'Liebe Kolleginnen und Kollegen,\n\nanbei das Protokoll der [Gremium] vom [Datum]. Die vereinbarten Aufgaben und Zuständigkeiten stehen im Abschnitt „Beschlüsse“. Ergänzungen oder Korrekturen bitte bis [Frist] an mich.\n\nViele Grüße\n[Ihr Name]'}
+];
+
+/* ---------- Daten ---------- */
+const TYPES=['todos','followups','contacts','projects','meetings','snippets'];
+function blank(){const d={meta:{}};TYPES.forEach(t=>d[t]=[]);return d}
+function load(){
+ try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);const b=blank();return Object.assign(b,d,{meta:d.meta||{}})}}catch(e){}
+ const d=blank();d.snippets=DEFAULT_SNIPPETS.map(s=>({id:uid(),...s}));return d;
+}
+let db=load();
+let storageOk=true;
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(db));storageOk=true}catch(e){storageOk=false}
+ sideNotes();
+}
+const byId=(t,id)=>db[t].find(x=>x.id===id);
+const cName=id=>{const c=byId('contacts',id);return c?c.name:''};
+const pName=id=>{const p=byId('projects',id);return p?p.name:''};
+const sortedContacts=()=>[...db.contacts].sort((a,b)=>a.name.localeCompare(b.name,'de'));
+
+/* ---------- Schema / Formulare ---------- */
+const SCHEMA={
+ todos:{neu:'Neue Aufgabe',one:'Aufgabe',fields:[
+  {k:'title',l:'Aufgabe',t:'text',req:1,wide:1},
+  {k:'due',l:'Fällig am',t:'date'},
+  {k:'priority',l:'Priorität',t:'select',o:[['hoch','Hoch'],['mittel','Mittel'],['niedrig','Niedrig']],d:'mittel'},
+  {k:'status',l:'Status',t:'select',o:[['offen','Offen'],['arbeit','In Arbeit'],['erledigt','Erledigt']],d:'offen'},
+  {k:'projectId',l:'Projekt',t:'project'},
+  {k:'contactId',l:'Kontakt',t:'contact'},
+  {k:'notes',l:'Notizen',t:'textarea'}]},
+ followups:{neu:'Neue Wiedervorlage',one:'Wiedervorlage',fields:[
+  {k:'what',l:'Was wird erwartet?',t:'text',req:1,wide:1},
+  {k:'contactId',l:'Von wem?',t:'contact'},
+  {k:'projectId',l:'Projekt',t:'project'},
+  {k:'since',l:'Angefragt am',t:'date',d:()=>today()},
+  {k:'due',l:'Wiedervorlage am',t:'date',d:()=>addDays(today(),7)},
+  {k:'status',l:'Status',t:'select',o:[['offen','Offen'],['erledigt','Erhalten / erledigt']],d:'offen'},
+  {k:'notes',l:'Notizen',t:'textarea'}]},
+ contacts:{neu:'Neuer Kontakt',one:'Kontakt',fields:[
+  {k:'name',l:'Name (inkl. Titel)',t:'text',req:1},
+  {k:'role',l:'Funktion',t:'text',list:()=>[...new Set([...ROLES,...db.contacts.map(c=>c.role).filter(Boolean)])]},
+  {k:'dept',l:'Klinik / Abteilung',t:'text',list:()=>[...new Set(db.contacts.map(c=>c.dept).filter(Boolean))]},
+  {k:'phone',l:'Telefon / Durchwahl',t:'text'},
+  {k:'pager',l:'Piepser / DECT',t:'text'},
+  {k:'email',l:'E-Mail',t:'email'},
+  {k:'office',l:'Sekretariat / Vertretung',t:'text'},
+  {k:'room',l:'Raum / Gebäude',t:'text'},
+  {k:'notes',l:'Notizen (z. B. Erreichbarkeit, Zuständigkeiten)',t:'textarea'}]},
+ projects:{neu:'Neues Projekt',one:'Projekt',fields:[
+  {k:'name',l:'Projektname',t:'text',req:1,wide:1},
+  {k:'status',l:'Status',t:'select',o:[['aktiv','Aktiv'],['pausiert','Pausiert'],['abgeschlossen','Abgeschlossen']],d:'aktiv'},
+  {k:'due',l:'Zieltermin',t:'date'},
+  {k:'ownerId',l:'Ansprechpartner/in',t:'contact'},
+  {k:'description',l:'Ziel / Beschreibung',t:'textarea'}]},
+ meetings:{neu:'Neue Sitzung',one:'Sitzung',fields:[
+  {k:'gremium',l:'Gremium / Anlass',t:'text',req:1,list:()=>[...new Set([...GREMIEN,...db.meetings.map(m=>m.gremium)])]},
+  {k:'projectId',l:'Projekt',t:'project'},
+  {k:'date',l:'Datum',t:'date',d:()=>today(),req:1},
+  {k:'time',l:'Uhrzeit',t:'time'},
+  {k:'location',l:'Ort',t:'text'},
+  {k:'participants',l:'Teilnehmende',t:'contacts'},
+  {k:'agenda',l:'Tagesordnung',t:'textarea',rows:5},
+  {k:'minutes',l:'Protokoll / Notizen',t:'textarea',rows:5}]},
+ snippets:{neu:'Neuer Textbaustein',one:'Textbaustein',fields:[
+  {k:'title',l:'Titel',t:'text',req:1},
+  {k:'category',l:'Kategorie',t:'text',list:()=>[...new Set(['E-Mail','Termin','Protokoll','Stellungnahme',...db.snippets.map(s=>s.category).filter(Boolean)])]},
+  {k:'text',l:'Text ([Platzhalter] in eckigen Klammern)',t:'textarea',rows:10}]}
+};
+
+function fieldHTML(f,v){
+ const id='f_'+f.k;let inp;
+ const opt=(val,lab,cur)=>`<option value="${esc(val)}"${val===cur?' selected':''}>${lab}</option>`;
+ switch(f.t){
+  case'textarea':inp=`<textarea id="${id}" rows="${f.rows||3}">${esc(v)}</textarea>`;break;
+  case'select':inp=`<select id="${id}">${f.o.map(([a,b])=>opt(a,b,v)).join('')}</select>`;break;
+  case'contact':inp=`<select id="${id}"><option value="">–</option>${sortedContacts().map(c=>opt(c.id,esc(c.name)+(c.role?' · '+esc(c.role):''),v)).join('')}</select>`;break;
+  case'project':inp=`<select id="${id}"><option value="">–</option>${db.projects.filter(p=>p.status!=='abgeschlossen'||p.id===v).map(p=>opt(p.id,esc(p.name),v)).join('')}</select>`;break;
+  case'contacts':{const s=new Set(v||[]);inp=`<div class="checklist" id="${id}">${sortedContacts().map(c=>`<label><input type="checkbox" value="${c.id}"${s.has(c.id)?' checked':''}> ${esc(c.name)}</label>`).join('')||'<span class="muted">Noch keine Kontakte angelegt</span>'}</div>`;break}
+  default:{const list=f.list?(typeof f.list==='function'?f.list():f.list):null;
+   inp=`<input id="${id}" type="${f.t}" value="${esc(v)}"${f.req?' required':''}${list?` list="dl_${f.k}"`:''}>`+(list?`<datalist id="dl_${f.k}">${list.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`:'')}
+ }
+ const wide=f.wide||f.t==='textarea'||f.t==='contacts';
+ return`<div class="field${wide?' wide':''}"><label for="${id}">${esc(f.l)}${f.req?' *':''}</label>${inp}</div>`;
+}
+
+function openForm(type,item,defaults={},after){
+ const S=SCHEMA[type];const isNew=!item;const cur=item||{};
+ const val=f=>cur[f.k]!==undefined?cur[f.k]:defaults[f.k]!==undefined?defaults[f.k]:typeof f.d==='function'?f.d():(f.d??(f.t==='contacts'?[]:''));
+ modal(`<form id="form">
+  <div class="mhead"><h2>${isNew?S.neu:S.one+' bearbeiten'}</h2><button type="button" class="btn sm" data-act="close">✕</button></div>
+  <div class="mbody"><div class="form">${S.fields.map(f=>fieldHTML(f,val(f))).join('')}</div></div>
+  <div class="mfoot">${isNew?'':`<button type="button" class="btn danger left" data-act="del" data-type="${type}" data-id="${cur.id}">Löschen</button>`}
+   <button type="button" class="btn" data-act="close">Abbrechen</button><button class="btn primary">Speichern</button></div></form>`);
+ setTimeout(()=>{const first=$('#form input:not([type=checkbox]),#form select');first&&first.focus()},30);
+ $('#form').onsubmit=e=>{
+  e.preventDefault();
+  const o=item||{id:uid(),created:today()};
+  for(const f of S.fields){
+   if(f.t==='contacts')o[f.k]=$$(`#f_${f.k} input:checked`).map(i=>i.value);
+   else o[f.k]=$('#f_'+f.k).value.trim();
+  }
+  if(type==='meetings'&&!o.decisions)o.decisions=[];
+  if(type==='todos')o.doneAt=o.status==='erledigt'?(o.doneAt||today()):'';
+  if(isNew)db[type].push(o);
+  save();closeModal();render();toast('Gespeichert');
+  if(after)after(o);
+ };
+}
+
+/* ---------- Modal / Toast ---------- */
+function modal(html){$('#mcontent').innerHTML=html;const m=$('#modal');if(!m.open)m.showModal();$('#mcontent').scrollTop=0}
+function closeModal(){const m=$('#modal');if(m.open)m.close()}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),1800)}
+async function copy(text){
+ try{await navigator.clipboard.writeText(text)}catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(_){}ta.remove()}
+ toast('In die Zwischenablage kopiert');
+}
+
+/* ---------- Abfragen ---------- */
+const openTodos=()=>db.todos.filter(t=>t.status!=='erledigt');
+const openFus=()=>db.followups.filter(f=>f.status!=='erledigt');
+const prioRank={hoch:0,mittel:1,niedrig:2};
+const statusRank={arbeit:0,offen:1,erledigt:2};
+const byDue=(a,b)=>(a.due||'9999').localeCompare(b.due||'9999');
+function sortTodos(l){return[...l].sort((a,b)=>statusRank[a.status]-statusRank[b.status]||byDue(a,b)||prioRank[a.priority]-prioRank[b.priority])}
+const meetSort=(a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''));
+
+/* ---------- Zeilen-Bausteine ---------- */
+function todoRow(t){
+ const done=t.status==='erledigt';
+ const meta=[
+  t.priority==='hoch'?'<span class="prio-hoch">● Hoch</span>':t.priority==='niedrig'?'<span>○ Niedrig</span>':'',
+  t.status==='arbeit'?'<span class="badge accent">In Arbeit</span>':'',
+  t.projectId&&pName(t.projectId)?`<span>▸ ${esc(pName(t.projectId))}</span>`:'',
+  t.contactId&&cName(t.contactId)?`<span>👤 ${esc(cName(t.contactId))}</span>`:'',
+  done&&t.doneAt?`<span>erledigt ${fmt(t.doneAt)}</span>`:''
+ ].filter(Boolean).join('');
+ return`<div class="row${done?' done':''}"><input type="checkbox" title="Erledigt" data-act="toggleTodo" data-id="${t.id}"${done?' checked':''}>
+  <div class="grow" data-act="edit" data-type="todos" data-id="${t.id}"><div class="title">${esc(t.title)}</div>${meta?`<div class="meta">${meta}</div>`:''}</div>
+  <div class="side">${done?'':due(t.due)}</div></div>`;
+}
+function fuRow(f){
+ const done=f.status==='erledigt';const c=byId('contacts',f.contactId);
+ const waited=f.since?diff(f.since,today()):null;
+ const meta=[c?`<span>👤 ${esc(c.name)}</span>`:'',f.projectId&&pName(f.projectId)?`<span>▸ ${esc(pName(f.projectId))}</span>`:'',waited!==null&&!done?`<span>wartet seit ${waited} T</span>`:''].filter(Boolean).join('');
+ const mail=c&&c.email&&!done?`<a class="btn sm" href="${mailto(c,f)}" title="Nachfrage per E-Mail">✉ Nachfassen</a>`:'';
+ return`<div class="row${done?' done':''}"><input type="checkbox" title="Erhalten" data-act="toggleFu" data-id="${f.id}"${done?' checked':''}>
+  <div class="grow" data-act="edit" data-type="followups" data-id="${f.id}"><div class="title">${esc(f.what)}</div>${meta?`<div class="meta">${meta}</div>`:''}</div>
+  <div class="side">${done?'':due(f.due)}${mail}${done?'':`<button class="btn sm" data-act="snooze" data-id="${f.id}" title="Wiedervorlage um 7 Tage verschieben">+7 T</button>`}</div></div>`;
+}
+function mailto(c,f){
+ const subj=`Nachfrage: ${f.what}`;
+ const body=`Guten Tag ${c.name},\n\nich komme zurück auf meine Anfrage${f.since?' vom '+fmt(f.since):''} zu: ${f.what}.\nKönnten Sie mir kurz den aktuellen Stand mitteilen?\n\nVielen Dank und viele Grüße`;
+ return`mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+}
+function meetRow(m){
+ const p=(m.participants||[]).length;const open=(m.decisions||[]).filter(d=>!d.todoId).length;
+ const meta=[m.time?`<span>${esc(m.time)} Uhr</span>`:'',m.location?`<span>📍 ${esc(m.location)}</span>`:'',p?`<span>${p} Teilnehmende</span>`:'',(m.decisions||[]).length?`<span>${m.decisions.length} Beschlüsse${open?` (${open} ohne Aufgabe)`:''}</span>`:''].filter(Boolean).join('');
+ const n=diff(today(),m.date);
+ const b=n===0?'<span class="badge warn">heute</span>':n===1?'<span class="badge warn">morgen</span>':`<span class="badge">${fmtShort(m.date)}${n<0||n>6?' '+m.date.slice(0,4):''}</span>`;
+ return`<div class="row"><div class="grow" data-act="detail" data-type="meetings" data-id="${m.id}"><div class="title">${esc(m.gremium)}</div>${meta?`<div class="meta">${meta}</div>`:''}</div><div class="side">${b}</div></div>`;
+}
+const listBox=(rows,emptyText)=>rows.length?`<div class="list">${rows.join('')}</div>`:`<div class="empty">${emptyText}</div>`;
+
+/* ---------- Ansichten ---------- */
+let view='dashboard';
+const F={todos:{status:'aktiv',prio:'',project:''},followups:{status:'offen'},contacts:{role:'',dept:''},meetings:{when:'kommend'},projects:{status:'aktiv'},snippets:{cat:''}};
+const VIEWS={
+ dashboard:{label:'Übersicht',render(){
+  const t=today(),ot=openTodos();
+  const overdue=ot.filter(x=>x.due&&x.due<t);
+  const soon=sortTodos(ot.filter(x=>x.due&&x.due<=addDays(t,2)));
+  const working=sortTodos(ot.filter(x=>x.status==='arbeit'&&!(x.due&&x.due<=addDays(t,2))));
+  const hot=sortTodos(ot.filter(x=>x.priority==='hoch'&&!(x.due&&x.due<=addDays(t,2))&&x.status!=='arbeit'));
+  const fus=openFus().filter(f=>!f.due||f.due<=t).sort(byDue);
+  const meets=db.meetings.filter(m=>m.date>=t&&m.date<=addDays(t,14)).sort(meetSort);
+  const week=db.meetings.filter(m=>m.date>=t&&m.date<=addDays(t,6)).length;
+  return`<div class="stats">
+   <div class="panel stat"><b>${ot.length}</b><span>offene Aufgaben</span></div>
+   <div class="panel stat${overdue.length?' alert':''}"><b>${overdue.length}</b><span>überfällig</span></div>
+   <div class="panel stat${fus.length?' alert':''}"><b>${fus.length}</b><span>Wiedervorlagen fällig</span></div>
+   <div class="panel stat"><b>${week}</b><span>Sitzungen nächste 7 Tage</span></div></div>
+  <div class="grid2">
+   <div class="panel"><h3>Fällig bis übermorgen <span class="muted">${soon.length}</span></h3>
+    <form class="quick" id="quickAdd"><input id="qaTitle" placeholder="Schnell erfassen … (Enter)"><input id="qaDate" type="date" title="Fällig am"></form>
+    ${listBox(soon.map(todoRow),'Nichts fällig. 👍')}</div>
+   <div class="panel"><h3>Wiedervorlagen fällig <button class="btn sm" data-act="nav" data-v="followups">Alle</button></h3>${listBox(fus.map(fuRow),'Keine fälligen Wiedervorlagen.')}</div>
+   <div class="panel"><h3>In Arbeit &amp; hohe Priorität</h3>${listBox([...working,...hot].map(todoRow),'Keine weiteren Aufgaben in Arbeit oder mit hoher Priorität.')}</div>
+   <div class="panel"><h3>Sitzungen (14 Tage) <button class="btn sm" data-act="nav" data-v="meetings">Alle</button></h3>${listBox(meets.map(meetRow),'Keine Sitzungen geplant.')}</div>
+  </div>`;
+ }},
+ todos:{label:'Aufgaben',add:'todos',render(){
+  const f=F.todos;let l=db.todos;
+  if(f.status==='aktiv')l=l.filter(t=>t.status!=='erledigt');else if(f.status)l=l.filter(t=>t.status===f.status);
+  if(f.prio)l=l.filter(t=>t.priority===f.prio);
+  if(f.project)l=l.filter(t=>f.project==='_none'?!t.projectId:t.projectId===f.project);
+  l=sortTodos(l);if(f.status==='erledigt')l.sort((a,b)=>(b.doneAt||'').localeCompare(a.doneAt||''));
+  return`<div class="bar">
+   ${sel('todos.status',f.status,[['aktiv','Offen + in Arbeit'],['offen','Offen'],['arbeit','In Arbeit'],['erledigt','Erledigt'],['','Alle']])}
+   ${sel('todos.prio',f.prio,[['','Alle Prioritäten'],['hoch','Hoch'],['mittel','Mittel'],['niedrig','Niedrig']])}
+   ${sel('todos.project',f.project,[['','Alle Projekte'],['_none','Ohne Projekt'],...db.projects.map(p=>[p.id,p.name])])}
+   <span class="muted">${l.length} Einträge</span></div>
+   <div class="panel"><form class="quick" id="quickAdd"><input id="qaTitle" placeholder="Neue Aufgabe … (Enter)"><input id="qaDate" type="date" title="Fällig am"></form>
+   ${listBox(l.map(todoRow),'Keine Aufgaben in dieser Auswahl.')}</div>`;
+ }},
+ followups:{label:'Wiedervorlage',add:'followups',render(){
+  const f=F.followups;let l=db.followups;if(f.status)l=l.filter(x=>x.status===f.status);
+  l=[...l].sort(byDue);if(f.status==='erledigt')l.reverse();
+  return`<div class="bar">${sel('followups.status',f.status,[['offen','Offen'],['erledigt','Erhalten'],['','Alle']])}
+   <span class="muted">Was schuldet mir wer bis wann?</span></div>
+   <div class="panel">${listBox(l.map(fuRow),'Keine Wiedervorlagen. Lege eine an, sobald du auf eine Zuarbeit wartest.')}</div>`;
+ }},
+ contacts:{label:'Kontakte',add:'contacts',render(){
+  const f=F.contacts;let l=sortedContacts();
+  if(f.role)l=l.filter(c=>c.role===f.role);if(f.dept)l=l.filter(c=>c.dept===f.dept);
+  const roles=[...new Set(db.contacts.map(c=>c.role).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'));
+  const depts=[...new Set(db.contacts.map(c=>c.dept).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'));
+  return`<div class="bar">${sel('contacts.role',f.role,[['','Alle Funktionen'],...roles.map(r=>[r,r])])}
+   ${sel('contacts.dept',f.dept,[['','Alle Abteilungen'],...depts.map(r=>[r,r])])}<span class="muted">${l.length} Kontakte</span></div>
+   ${l.length?`<div class="cards">${l.map(contactCard).join('')}</div>`:'<div class="panel empty">Noch keine Kontakte in dieser Auswahl.</div>'}`;
+ }},
+ projects:{label:'Projekte',add:'projects',render(){
+  const f=F.projects;let l=db.projects;if(f.status)l=l.filter(p=>p.status===f.status);
+  l=[...l].sort(byDue);
+  return`<div class="bar">${sel('projects.status',f.status,[['aktiv','Aktiv'],['pausiert','Pausiert'],['abgeschlossen','Abgeschlossen'],['','Alle']])}</div>
+   ${l.length?`<div class="cards">${l.map(projectCard).join('')}</div>`:'<div class="panel empty">Keine Projekte in dieser Auswahl.</div>'}`;
+ }},
+ meetings:{label:'Sitzungen',add:'meetings',render(){
+  const f=F.meetings,t=today();let l=db.meetings;
+  if(f.when==='kommend')l=l.filter(m=>m.date>=t).sort(meetSort);else if(f.when==='vergangen')l=l.filter(m=>m.date<t).sort(meetSort).reverse();else l=[...l].sort(meetSort).reverse();
+  return`<div class="bar">${sel('meetings.when',f.when,[['kommend','Kommende'],['vergangen','Vergangene'],['','Alle']])}<span class="muted">Gremien, Besprechungen, Beschlüsse</span></div>
+   <div class="panel">${listBox(l.map(meetRow),'Keine Sitzungen in dieser Auswahl.')}</div>`;
+ }},
+ snippets:{label:'Textbausteine',add:'snippets',render(){
+  const f=F.snippets;let l=db.snippets;if(f.cat)l=l.filter(s=>s.category===f.cat);
+  const cats=[...new Set(db.snippets.map(s=>s.category).filter(Boolean))];
+  return`<div class="bar">${sel('snippets.cat',f.cat,[['','Alle Kategorien'],...cats.map(c=>[c,c])])}<span class="muted">Klick auf „Kopieren“, dann in Outlook einfügen</span></div>
+   ${l.length?`<div class="cards">${l.map(s=>`<div class="panel card" data-act="edit" data-type="snippets" data-id="${s.id}">
+    <div class="name">${esc(s.title)}</div>${s.category?`<div><span class="badge">${esc(s.category)}</span></div>`:''}
+    <div class="snip">${esc(s.text)}</div><div><button class="btn sm" data-act="copySnip" data-id="${s.id}">Kopieren</button></div></div>`).join('')}</div>`:'<div class="panel empty">Keine Textbausteine.</div>'}`;
+ }},
+ search:{label:'Suche',hidden:1,render(){return searchView($('#q').value.trim())}}
+};
+function sel(key,cur,opts){return`<select data-filter="${key}">${opts.map(([v,l])=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`).join('')}</select>`}
+function contactCard(c){
+ const ot=openTodos().filter(t=>t.contactId===c.id).length,of=openFus().filter(f=>f.contactId===c.id).length;
+ return`<div class="panel card" data-act="detail" data-type="contacts" data-id="${c.id}">
+  <div class="name">${esc(c.name)}</div>
+  ${c.role||c.dept?`<div class="muted">${esc([c.role,c.dept].filter(Boolean).join(' · '))}</div>`:''}
+  ${c.phone?`<div>☎ <a href="tel:${esc(c.phone.replace(/[^\d+]/g,''))}">${esc(c.phone)}</a>${c.pager?` <span class="muted">· DECT ${esc(c.pager)}</span>`:''}</div>`:c.pager?`<div class="muted">DECT ${esc(c.pager)}</div>`:''}
+  ${c.email?`<div>✉ <a href="mailto:${esc(c.email)}">${esc(c.email)}</a></div>`:''}
+  ${ot||of?`<div class="meta">${ot?`<span>${ot} offene Aufgabe${ot>1?'n':''}</span>`:''}${of?`<span class="warnline">${of} Wiedervorlage${of>1?'n':''}</span>`:''}</div>`:''}</div>`;
+}
+function projectCard(p){
+ const ot=openTodos().filter(t=>t.projectId===p.id),all=db.todos.filter(t=>t.projectId===p.id);
+ const of=openFus().filter(f=>f.projectId===p.id).length;
+ const pct=all.length?Math.round((all.length-ot.length)/all.length*100):0;
+ const st={aktiv:'ok',pausiert:'warn',abgeschlossen:''}[p.status];
+ return`<div class="panel card" data-act="detail" data-type="projects" data-id="${p.id}">
+  <div class="name">${esc(p.name)}</div>
+  <div class="meta"><span class="badge ${st}">${esc(p.status)}</span>${p.due?due(p.due):''}${p.ownerId&&cName(p.ownerId)?`<span>👤 ${esc(cName(p.ownerId))}</span>`:''}</div>
+  ${p.description?`<div class="snip" style="max-height:3em">${esc(p.description)}</div>`:''}
+  <div class="meta"><span>${ot.length} offen / ${all.length} Aufgaben${all.length?` · ${pct} %`:''}</span>${of?`<span class="warnline">${of} Wiedervorlage${of>1?'n':''}</span>`:''}</div></div>`;
+}
+
+/* ---------- Detailansichten ---------- */
+function kv(pairs){const r=pairs.filter(([,v])=>v);return r.length?`<dl class="kv">${r.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`:''}
+function detail(type,id){
+ const o=byId(type,id);if(!o)return;
+ let title='',body='',actions='';
+ if(type==='contacts'){
+  title=esc(o.name);
+  body=kv([['Funktion',esc(o.role)],['Klinik / Abteilung',esc(o.dept)],['Telefon',o.phone?`<a href="tel:${esc(o.phone.replace(/[^\d+]/g,''))}">${esc(o.phone)}</a>`:''],['Piepser / DECT',esc(o.pager)],['E-Mail',o.email?`<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>`:''],['Sekretariat / Vertretung',esc(o.office)],['Raum',esc(o.room)]])
+   +(o.notes?`<div class="pre">${esc(o.notes)}</div>`:'')
+   +`<div class="sec">Offene Aufgaben</div><div class="box">${listBox(sortTodos(openTodos().filter(t=>t.contactId===id)).map(todoRow),'Keine.')}</div>`
+   +`<div class="sec">Wiedervorlagen</div><div class="box">${listBox(openFus().filter(f=>f.contactId===id).sort(byDue).map(fuRow),'Keine.')}</div>`
+   +`<div class="sec">Sitzungen</div><div class="box">${listBox(db.meetings.filter(m=>(m.participants||[]).includes(id)).sort(meetSort).reverse().slice(0,8).map(meetRow),'Keine.')}</div>`;
+  actions=`<button class="btn" data-act="newWith" data-type="todos" data-k="contactId" data-id="${id}">+ Aufgabe</button><button class="btn" data-act="newWith" data-type="followups" data-k="contactId" data-id="${id}">+ Wiedervorlage</button>`;
+ }
+ if(type==='projects'){
+  title=esc(o.name);
+  body=kv([['Status',esc(o.status)],['Zieltermin',fmt(o.due)],['Ansprechpartner/in',esc(cName(o.ownerId))]])
+   +(o.description?`<div class="pre">${esc(o.description)}</div>`:'')
+   +`<div class="sec">Aufgaben</div><div class="box">${listBox(sortTodos(db.todos.filter(t=>t.projectId===id)).map(todoRow),'Keine.')}</div>`
+   +`<div class="sec">Wiedervorlagen</div><div class="box">${listBox(db.followups.filter(f=>f.projectId===id).sort(byDue).map(fuRow),'Keine.')}</div>`
+   +`<div class="sec">Sitzungen</div><div class="box">${listBox(db.meetings.filter(m=>m.projectId===id).sort(meetSort).reverse().map(meetRow),'Keine.')}</div>`;
+  actions=`<button class="btn" data-act="newWith" data-type="todos" data-k="projectId" data-id="${id}">+ Aufgabe</button><button class="btn" data-act="newWith" data-type="followups" data-k="projectId" data-id="${id}">+ Wiedervorlage</button><button class="btn" data-act="newWith" data-type="meetings" data-k="projectId" data-id="${id}">+ Sitzung</button>`;
+ }
+ if(type==='meetings'){
+  title=`${esc(o.gremium)} · ${fmt(o.date)}`;
+  const parts=(o.participants||[]).map(cName).filter(Boolean);
+  body=kv([['Datum',fmtLong(o.date)+(o.time?`, ${esc(o.time)} Uhr`:'')],['Ort',esc(o.location)],['Projekt',esc(pName(o.projectId))],['Teilnehmende',esc(parts.join(', '))]])
+   +`<div class="sec">Tagesordnung</div>${o.agenda?`<div class="pre">${esc(o.agenda)}</div>`:'<div class="muted">–</div>'}`
+   +`<div class="sec">Protokoll / Notizen</div>${o.minutes?`<div class="pre">${esc(o.minutes)}</div>`:'<div class="muted">–</div>'}`
+   +`<div class="sec">Beschlüsse &amp; Vereinbarungen</div><div class="box"><form class="quick" id="decForm"><input id="decText" placeholder="Beschluss / Vereinbarung erfassen … (Enter)"></form>
+    ${listBox((o.decisions||[]).map(d=>{const t=d.todoId&&byId('todos',d.todoId);
+     return`<div class="row"><div class="grow" style="cursor:default"><div class="title">${esc(d.text)}</div>${t?`<div class="meta"><span class="badge ${t.status==='erledigt'?'ok':'accent'}">Aufgabe: ${t.status==='erledigt'?'erledigt':'offen'}</span></div>`:''}</div>
+     <div class="side">${t?'':`<button class="btn sm" data-act="decTodo" data-id="${id}" data-d="${d.id}">→ Aufgabe</button>`}<button class="btn sm" data-act="decDel" data-id="${id}" data-d="${d.id}" title="Entfernen">✕</button></div></div>`}),'Noch keine Beschlüsse erfasst.')}</div>`;
+  actions=`<button class="btn" data-act="copyMinutes" data-id="${id}">Protokoll kopieren</button>`;
+ }
+ modal(`<div class="mhead"><h2>${title}</h2><button class="btn sm" data-act="close">✕</button></div>
+  <div class="mbody">${body}</div>
+  <div class="mfoot"><span class="left" style="display:flex;gap:8px;flex-wrap:wrap">${actions}</span><button class="btn primary" data-act="edit" data-type="${type}" data-id="${id}">Bearbeiten</button></div>`);
+ detailOpen={type,id};
+ const df=$('#decForm');
+ if(df)df.onsubmit=e=>{e.preventDefault();const v=$('#decText').value.trim();if(!v)return;(o.decisions=o.decisions||[]).push({id:uid(),text:v});save();detail(type,id);setTimeout(()=>$('#decText')&&$('#decText').focus(),20)};
+}
+let detailOpen=null;
+$('#modal').addEventListener('close',()=>{detailOpen=null});
+function refreshDetail(){if(detailOpen&&$('#modal').open)detail(detailOpen.type,detailOpen.id)}
+
+function minutesText(m){
+ const parts=(m.participants||[]).map(cName).filter(Boolean);
+ let s=`Protokoll: ${m.gremium}\nDatum: ${fmtLong(m.date)}${m.time?', '+m.time+' Uhr':''}${m.location?'\nOrt: '+m.location:''}${parts.length?'\nTeilnehmende: '+parts.join(', '):''}\n`;
+ if(m.agenda)s+=`\nTagesordnung\n${m.agenda}\n`;
+ if(m.minutes)s+=`\nNotizen\n${m.minutes}\n`;
+ if((m.decisions||[]).length){s+='\nBeschlüsse und Vereinbarungen\n';m.decisions.forEach((d,i)=>{const t=d.todoId&&byId('todos',d.todoId);s+=`${i+1}. ${d.text}${t&&t.due?' (bis '+fmt(t.due)+')':''}\n`})}
+ return s;
+}
+
+/* ---------- Suche ---------- */
+function searchView(q){
+ const n=q.toLowerCase();const hit=o=>Object.values(o).some(v=>typeof v==='string'&&v.toLowerCase().includes(n));
+ const t=sortTodos(db.todos.filter(hit)),f=db.followups.filter(hit),c=sortedContacts().filter(hit),p=db.projects.filter(hit),m=db.meetings.filter(x=>hit(x)||(x.decisions||[]).some(hit)).sort(meetSort).reverse(),s=db.snippets.filter(hit);
+ const sec=(lab,inner,len)=>len?`<div class="panel" style="margin-bottom:14px"><h3>${lab} <span class="muted">${len}</span></h3>${inner}</div>`:'';
+ const total=t.length+f.length+c.length+p.length+m.length+s.length;
+ return total?sec('Aufgaben',listBox(t.map(todoRow)),t.length)+sec('Wiedervorlagen',listBox(f.map(fuRow)),f.length)
+  +(c.length?`<div class="sec">Kontakte</div><div class="cards" style="margin-bottom:14px">${c.map(contactCard).join('')}</div>`:'')
+  +(p.length?`<div class="sec">Projekte</div><div class="cards" style="margin-bottom:14px">${p.map(projectCard).join('')}</div>`:'')
+  +sec('Sitzungen',listBox(m.map(meetRow)),m.length)
+  +sec('Textbausteine',listBox(s.map(x=>`<div class="row"><div class="grow" data-act="edit" data-type="snippets" data-id="${x.id}"><div class="title">${esc(x.title)}</div></div><div class="side"><button class="btn sm" data-act="copySnip" data-id="${x.id}">Kopieren</button></div></div>`)),s.length)
+  :`<div class="panel empty">Keine Treffer für „${esc(q)}“.</div>`;
+}
+
+/* ---------- Rendern ---------- */
+function render(){
+ const t=today();
+ const counts={todos:[openTodos().length,openTodos().some(x=>x.due&&x.due<t)],followups:[openFus().length,openFus().some(x=>x.due&&x.due<=t)],contacts:[db.contacts.length],projects:[db.projects.filter(p=>p.status==='aktiv').length],meetings:[db.meetings.filter(m=>m.date>=t).length],snippets:[db.snippets.length]};
+ $('#nav').innerHTML=Object.entries(VIEWS).filter(([,v])=>!v.hidden).map(([k,v])=>`<button data-act="nav" data-v="${k}" class="${k===view?'on':''}">${v.label}${counts[k]?`<span class="cnt${counts[k][1]?' alert':''}">${counts[k][0]}</span>`:''}</button>`).join('');
+ const V=VIEWS[view];
+ $('#title').textContent=view==='dashboard'?fmtLong(t):view==='search'?`Suche: „${$('#q').value.trim()}“`:V.label;
+ $('#topActions').innerHTML=V.add?`<button class="btn primary" data-act="new" data-type="${V.add}">+ ${SCHEMA[V.add].neu}</button>`:'';
+ $('#view').innerHTML=V.render();
+ const qa=$('#quickAdd');
+ if(qa)qa.onsubmit=e=>{e.preventDefault();const v=$('#qaTitle').value.trim();if(!v)return;db.todos.push({id:uid(),created:t,title:v,due:$('#qaDate').value,priority:'mittel',status:'offen',projectId:F.todos.project&&F.todos.project!=='_none'&&view==='todos'?F.todos.project:'',contactId:'',notes:''});save();render();$('#qaTitle').focus();toast('Aufgabe angelegt')};
+ sideNotes();
+}
+function sideNotes(){
+ const last=db.meta.lastExport;const n=last?diff(last,today()):null;
+ $('#backupNote').innerHTML=last?`Letztes Backup: ${fmt(last)}${n>14?' <span class="warnline">(älter als 2 Wochen)</span>':''}`:'<span class="warnline">Noch kein Backup exportiert</span>';
+ $('#storageNote').innerHTML=storageOk?'':'<span class="warnline">Browser-Speicher nicht verfügbar – bitte regelmäßig exportieren!</span>';
+}
+
+/* ---------- Aktionen ---------- */
+const A={
+ nav(el){view=el.dataset.v;$('#q').value='';render();window.scrollTo(0,0)},
+ new(el){openForm(el.dataset.type,null,view==='todos'&&F.todos.project&&F.todos.project!=='_none'?{projectId:F.todos.project}:{})},
+ newWith(el){const back=detailOpen;openForm(el.dataset.type,null,{[el.dataset.k]:el.dataset.id},()=>back&&detail(back.type,back.id))},
+ edit(el){const back=detailOpen&&!(detailOpen.type===el.dataset.type&&detailOpen.id===el.dataset.id)?detailOpen:null;const isDetail=['contacts','projects','meetings'].includes(el.dataset.type);
+  openForm(el.dataset.type,byId(el.dataset.type,el.dataset.id),{},o=>{if(back)detail(back.type,back.id);else if(isDetail)detail(el.dataset.type,o.id)})},
+ detail(el){detail(el.dataset.type,el.dataset.id)},
+ del(el){const{type,id}=el.dataset;if(!confirm(`${SCHEMA[type].one} wirklich löschen?`))return;db[type]=db[type].filter(x=>x.id!==id);save();closeModal();render();toast('Gelöscht')},
+ close(){closeModal()},
+ toggleTodo(el){const t=byId('todos',el.dataset.id);if(t.status==='erledigt'){t.status='offen';t.doneAt=''}else{t.status='erledigt';t.doneAt=today()}save();render();refreshDetail()},
+ toggleFu(el){const f=byId('followups',el.dataset.id);f.status=f.status==='erledigt'?'offen':'erledigt';save();render();refreshDetail()},
+ snooze(el){const f=byId('followups',el.dataset.id);f.due=addDays(f.due&&f.due>today()?f.due:today(),7);save();render();refreshDetail();toast('Wiedervorlage am '+fmt(f.due))},
+ copySnip(el){copy(byId('snippets',el.dataset.id).text)},
+ copyMinutes(el){copy(minutesText(byId('meetings',el.dataset.id)))},
+ decTodo(el){const m=byId('meetings',el.dataset.id),d=m.decisions.find(x=>x.id===el.dataset.d);
+  openForm('todos',null,{title:d.text,projectId:m.projectId||'',notes:`Aus: ${m.gremium} vom ${fmt(m.date)}`},o=>{d.todoId=o.id;save();detail('meetings',m.id)})},
+ decDel(el){const m=byId('meetings',el.dataset.id);m.decisions=m.decisions.filter(x=>x.id!==el.dataset.d);save();detail('meetings',m.id)},
+ export(){const blob=new Blob([JSON.stringify(db,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`referenten-cockpit-backup-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);db.meta.lastExport=today();save();toast('Backup exportiert')},
+ import(){$('#importFile').click()},
+ theme(){const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem(KEY+'-theme',r.dataset.theme)}catch(e){}}
+};
+document.addEventListener('click',e=>{
+ if(e.target.closest('a[href]'))return;
+ const el=e.target.closest('[data-act]');if(!el)return;
+ const fn=A[el.dataset.act];if(!fn)return;
+ if(el.tagName!=='INPUT')e.preventDefault();
+ fn(el,e);
+});
+document.addEventListener('change',e=>{const k=e.target.dataset.filter;if(!k)return;const[a,b]=k.split('.');F[a][b]=e.target.value;render()});
+$('#q').addEventListener('input',()=>{const v=$('#q').value.trim();if(v){if(view!=='search')prevView=view;view='search'}else view=prevView||'dashboard';render();$('#q').focus()});
+let prevView='dashboard';
+$('#importFile').addEventListener('change',async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ try{const d=JSON.parse(await file.text());if(!TYPES.every(t=>Array.isArray(d[t])))throw new Error();
+  if(!confirm('Aktuelle Daten durch das Backup ersetzen?'))return;db=Object.assign(blank(),d,{meta:d.meta||{}});save();render();toast('Backup importiert')}
+ catch(err){alert('Die Datei ist kein gültiges Backup dieses Tools.')}
+});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)&&!$('#modal').open){e.preventDefault();$('#q').focus()}});
+try{const th=localStorage.getItem(KEY+'-theme');if(th)document.documentElement.dataset.theme=th}catch(e){}
+render();
+</script>
+</body>
+</html>
