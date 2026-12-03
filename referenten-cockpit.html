@@ -96,6 +96,11 @@ dialog::backdrop{background:rgba(10,14,20,.45)}
 .pre{white-space:pre-wrap;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 16px;border-radius:9px;font-size:13.5px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
 .toast.show{opacity:1}
+.filebanner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--warn-weak);color:var(--warn);border-radius:10px;padding:10px 14px;margin-bottom:16px}
+.filebanner span{flex:1 1 240px}
+.fileok{color:var(--ok)}
+.linkbtn{all:unset;color:var(--accent);cursor:pointer;font-size:12.5px}
+.linkbtn:hover{text-decoration:underline}
 .prio-hoch{color:var(--danger);font-weight:600}
 .warnline{color:var(--warn)}
 @media (max-width:820px){
@@ -118,6 +123,7 @@ dialog::backdrop{background:rgba(10,14,20,.45)}
   <div class="brand">Referenten-Cockpit<small>Klinik-Organisation</small></div>
   <nav class="nav" id="nav"></nav>
   <div class="side-foot">
+   <div id="fileNote"></div>
    <div id="backupNote"></div>
    <div class="btns">
     <button class="btn sm" data-act="export">Export</button>
@@ -133,6 +139,7 @@ dialog::backdrop{background:rgba(10,14,20,.45)}
    <div class="search"><input id="q" type="search" placeholder="Suche in allem …" autocomplete="off"></div>
    <span id="topActions"></span>
   </div>
+  <div id="fileBanner"></div>
   <div id="view"></div>
  </main>
 </div>
@@ -182,8 +189,11 @@ function load(){
 }
 let db=load();
 let storageOk=true;
+function persistLocal(){try{localStorage.setItem(KEY,JSON.stringify(db));storageOk=true}catch(e){storageOk=false}}
 function save(){
- try{localStorage.setItem(KEY,JSON.stringify(db));storageOk=true}catch(e){storageOk=false}
+ db.meta.savedAt=Date.now();
+ persistLocal();
+ scheduleFileWrite();
  sideNotes();
 }
 const byId=(t,id)=>db[t].find(x=>x.id===id);
@@ -520,10 +530,91 @@ function render(){
  sideNotes();
 }
 function sideNotes(){
- const last=db.meta.lastExport;const n=last?diff(last,today()):null;
- $('#backupNote').innerHTML=last?`Letztes Backup: ${fmt(last)}${n>14?' <span class="warnline">(älter als 2 Wochen)</span>':''}`:'<span class="warnline">Noch kein Backup exportiert</span>';
+ const last=db.meta.lastExport;const n=last?diff(last,today()):null;const fileOk=fileState==='connected';
+ $('#backupNote').innerHTML=last?`Letztes Backup: ${fmt(last)}${n>14&&!fileOk?' <span class="warnline">(älter als 2 Wochen)</span>':''}`:fileOk?'':'<span class="warnline">Noch kein Backup exportiert</span>';
+ fileNotes();
  $('#storageNote').innerHTML=storageOk?'':'<span class="warnline">Browser-Speicher nicht verfügbar – bitte regelmäßig exportieren!</span>';
 }
+
+/* ---------- Datendatei (Chrome/Edge: File System Access API) ---------- */
+const FS_OK='showSaveFilePicker' in window&&'showOpenFilePicker' in window;
+const FILE_TYPES=[{description:'Cockpit-Daten',accept:{'application/json':['.json']}}];
+let fh=null,fileState='none',fileErr='',fileSavedAt=null,knownFileT=0,writeTimer=null,writeChain=Promise.resolve();
+function idb(mode,fn){return new Promise((res,rej)=>{const r=indexedDB.open(KEY,1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>rej(r.error);
+ r.onsuccess=()=>{try{const tx=r.result.transaction('kv',mode);const q=fn(tx.objectStore('kv'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error)}catch(e){rej(e)}}})}
+const idbGet=k=>idb('readonly',s=>s.get(k)).catch(()=>null);
+const idbSet=(k,v)=>idb('readwrite',s=>s.put(v,k)).catch(()=>{});
+const idbDel=k=>idb('readwrite',s=>s.delete(k)).catch(()=>{});
+const validData=d=>d&&typeof d==='object'&&TYPES.every(t=>Array.isArray(d[t]));
+const normalize=d=>Object.assign(blank(),d,{meta:d.meta||{}});
+const hasUserData=()=>TYPES.some(t=>t!=='snippets'&&db[t].length);
+async function readFileData(){const txt=await (await fh.getFile()).text();if(!txt.trim())return null;const d=JSON.parse(txt);if(!validData(d))throw new Error('Datei hat kein gültiges Format');return d}
+function fail(e){if(e&&e.name==='NotAllowedError'){fileState='needsPermission'}else{fileState='error';fileErr=e&&e.message||String(e)}fileNotes()}
+function adoptFile(d){db=normalize(d);knownFileT=db.meta.savedAt||0;persistLocal();closeModal();render()}
+function writeFileNow(force){
+ writeChain=writeChain.then(async()=>{
+  if(!fh||fileState!=='connected')return;
+  try{
+   if(!force){const cur=await readFileData().catch(()=>null);const ft=cur&&cur.meta&&cur.meta.savedAt||0;
+    if(ft>knownFileT&&ft!==(db.meta.savedAt||0)){
+     if(!confirm('Die Datendatei wurde zwischenzeitlich anderweitig geändert (z. B. an einem anderen Rechner).\n\nOK = Datei mit dem Stand in diesem Browser überschreiben\nAbbrechen = Stand aus der Datei laden (Änderungen hier gehen verloren)')){adoptFile(cur);toast('Stand aus Datei geladen');fileSavedAt=new Date();return}}}
+   const w=await fh.createWritable();await w.write(JSON.stringify(db,null,1));await w.close();
+   knownFileT=db.meta.savedAt||0;fileSavedAt=new Date();fileErr='';
+  }catch(e){fail(e)}
+  fileNotes();
+ });
+ return writeChain;
+}
+function scheduleFileWrite(){if(fileState!=='connected')return;clearTimeout(writeTimer);writeTimer=setTimeout(()=>writeFileNow(),400)}
+async function syncWithFile(){
+ try{
+  const d=await readFileData();
+  const ft=d&&d.meta&&d.meta.savedAt||0,lt=db.meta.savedAt||0;
+  if(d&&ft>=lt){if(ft>lt||!knownFileT)adoptFile(d);knownFileT=ft;fileSavedAt=new Date();fileNotes();if(ft>lt)toast('Daten aus Datei geladen')}
+  else{knownFileT=ft;await writeFileNow(true)}
+ }catch(e){fail(e)}
+}
+async function ensurePermission(h,ask){
+ if(!h.queryPermission)return true;
+ let p=await h.queryPermission({mode:'readwrite'});
+ if(p!=='granted'&&ask)p=await h.requestPermission({mode:'readwrite'});
+ return p==='granted';
+}
+async function connectHandle(h){fh=h;fileState='connected';fileErr='';await idbSet('handle',h)}
+function fileNotes(){
+ const note=$('#fileNote'),ban=$('#fileBanner');if(!note)return;
+ if(!FS_OK){note.innerHTML='';ban.innerHTML='';return}
+ const t=fileSavedAt?fileSavedAt.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'';
+ if(fileState==='connected'){note.innerHTML=`<span class="fileok">💾 Gespeichert in</span> <b>${esc(fh.name)}</b>${t?' · '+t:''}<br><button class="linkbtn" data-act="fileMenu">Datendatei verwalten</button>`;ban.innerHTML='';return}
+ if(fileState==='needsPermission'){note.innerHTML=`<span class="warnline">Datendatei nicht verbunden</span>`;
+  ban.innerHTML=`<div class="filebanner"><span>Die Datendatei <b>${esc(fh.name)}</b> braucht nach dem Start einmal deine Freigabe. Bis dahin wird nur im Browser gespeichert.</span><button class="btn primary" data-act="fileGrant">Zugriff erlauben</button></div>`;return}
+ if(fileState==='error'){note.innerHTML=`<span class="warnline">Speichern in Datei fehlgeschlagen</span>`;
+  ban.innerHTML=`<div class="filebanner"><span>Speichern in <b>${esc(fh.name)}</b> fehlgeschlagen${fileErr?': '+esc(fileErr):''}. Die Daten sind im Browser gesichert. Ist das Laufwerk erreichbar?</span><button class="btn" data-act="fileGrant">Erneut versuchen</button><button class="btn" data-act="fileMenu">Andere Datei</button></div>`;return}
+ note.innerHTML=`<span class="warnline">Daten nur im Browser gespeichert</span><br><button class="linkbtn" data-act="fileMenu">Datendatei einrichten</button>`;ban.innerHTML='';
+}
+function fileMenu(){
+ const con=fileState==='connected'||fileState==='needsPermission'||fileState==='error';
+ modal(`<div class="mhead"><h2>Datendatei</h2><button class="btn sm" data-act="close">✕</button></div>
+ <div class="mbody"><p>Das Cockpit speichert jede Änderung automatisch in eine Datei auf deinem Rechner, am besten auf dem persönlichen Netzlaufwerk, das gesichert wird. Löscht der Browser seinen Speicher, sind die Daten in der Datei weiterhin da.</p>
+ ${con?`<p>Aktuell verbunden: <b>${esc(fh.name)}</b></p>`:''}
+ <p class="muted">Nach jedem Browser-Neustart fragt Chrome einmal nach der Freigabe. Wählst du dabei „Bei jedem Besuch erlauben“, entfällt die Frage künftig.</p></div>
+ <div class="mfoot">${con?'<button class="btn danger left" data-act="fileDisconnect">Verbindung trennen</button>':''}
+ <button class="btn" data-act="fileOpen">Vorhandene Datei öffnen</button><button class="btn primary" data-act="fileNew">Neue Datendatei anlegen</button></div>`);
+}
+async function initFile(){
+ if(!FS_OK)return;
+ const h=await idbGet('handle');
+ if(!h){fileNotes();return}
+ fh=h;
+ try{if(await ensurePermission(h,false)){fileState='connected';await syncWithFile()}else fileState='needsPermission'}catch(e){fail(e)}
+ fileNotes();
+}
+document.addEventListener('visibilitychange',async()=>{
+ if(document.visibilityState!=='visible'||fileState!=='connected')return;
+ await writeChain;
+ try{const d=await readFileData();const ft=d&&d.meta&&d.meta.savedAt||0;
+  if(d&&ft>knownFileT&&ft>(db.meta.savedAt||0)){adoptFile(d);toast('Neuerer Stand aus Datei geladen')}}catch(e){}
+});
 
 /* ---------- Aktionen ---------- */
 const A={
@@ -545,6 +636,27 @@ const A={
  decDel(el){const m=byId('meetings',el.dataset.id);m.decisions=m.decisions.filter(x=>x.id!==el.dataset.d);save();detail('meetings',m.id)},
  export(){const blob=new Blob([JSON.stringify(db,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`referenten-cockpit-backup-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);db.meta.lastExport=today();save();toast('Backup exportiert')},
  import(){$('#importFile').click()},
+ fileMenu(){fileMenu()},
+ async fileNew(){
+  try{const h=await showSaveFilePicker({suggestedName:'referenten-cockpit-daten.json',types:FILE_TYPES});
+   await connectHandle(h);if(!db.meta.savedAt)db.meta.savedAt=Date.now();knownFileT=0;persistLocal();await writeFileNow(true);closeModal();render();if(fileState==='connected')toast('Datendatei angelegt')}
+  catch(e){if(e.name!=='AbortError')fail(e)}
+ },
+ async fileOpen(){
+  try{const[h]=await showOpenFilePicker({types:FILE_TYPES});
+   if(!await ensurePermission(h,true)){fh=h;fileState='needsPermission';closeModal();fileNotes();return}
+   const prev=fh;fh=h;let d;
+   try{d=await readFileData()}catch(err){fh=prev;alert('Diese Datei ist keine gültige Cockpit-Datendatei.');return}
+   if(d&&hasUserData()&&!confirm(`Daten aus „${h.name}“ laden?\nDer aktuelle Stand im Browser wird dadurch ersetzt. (Tipp: vorher „Export“ für ein Backup.)`)){fh=prev;return}
+   await connectHandle(h);
+   if(d){adoptFile(d);fileSavedAt=new Date();fileNotes();toast('Datendatei geöffnet')}else{knownFileT=0;await writeFileNow(true);closeModal();render();toast('Datendatei verbunden')}
+  }catch(e){if(e.name!=='AbortError')fail(e)}
+ },
+ async fileGrant(){
+  try{if(await ensurePermission(fh,true)){fileState='connected';fileErr='';await syncWithFile()}else fileState='needsPermission'}catch(e){fail(e)}
+  fileNotes();
+ },
+ async fileDisconnect(){if(!confirm('Verbindung zur Datendatei trennen? Die Datei bleibt erhalten, gespeichert wird dann nur noch im Browser.'))return;fh=null;fileState='none';await idbDel('handle');closeModal();sideNotes();toast('Verbindung getrennt')},
  theme(){const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem(KEY+'-theme',r.dataset.theme)}catch(e){}}
 };
 document.addEventListener('click',e=>{
@@ -566,6 +678,7 @@ $('#importFile').addEventListener('change',async e=>{
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)&&!$('#modal').open){e.preventDefault();$('#q').focus()}});
 try{const th=localStorage.getItem(KEY+'-theme');if(th)document.documentElement.dataset.theme=th}catch(e){}
 render();
+initFile();
 </script>
 </body>
 </html>
