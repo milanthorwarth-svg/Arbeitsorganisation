@@ -416,12 +416,12 @@ function todoRow(t){
  ].filter(Boolean).join('');
  return`<div class="row${done?' done':''}"><input type="checkbox" title="Erledigt" data-act="toggleTodo" data-id="${t.id}"${done?' checked':''}>
   <div class="grow" data-act="edit" data-type="todos" data-id="${t.id}"><div class="title">${esc(t.title)}</div>${meta?`<div class="meta">${meta}</div>`:''}</div>
-  <div class="side">${done?'':due(t.due)}</div></div>`;
+  <div class="side">${done?'':due(t.due)}${!done&&!t.fuId?`<button class="btn sm" data-act="waitFor" data-id="${t.id}" title="Erledigt, warte auf Rückmeldung → Wiedervorlage">⏳ Warte auf Antwort</button>`:''}</div></div>`;
 }
 function fuRow(f){
  const done=f.status==='erledigt';const c=byId('contacts',f.contactId);
  const waited=f.since?diff(f.since,today()):null;
- const meta=[f.party?`<span>${esc(f.party)}</span>`:'',c?`<span>👤 ${esc(c.name)}</span>`:'',f.projectId&&pName(f.projectId)?`<span>▸ ${esc(pName(f.projectId))}</span>`:'',waited!==null&&!done?`<span>wartet seit ${waited} T</span>`:''].filter(Boolean).join('');
+ const meta=[f.fromTodo?'<span title="Aus einer erledigten Aufgabe entstanden">↳ aus Aufgabe</span>':'',f.party?`<span>${esc(f.party)}</span>`:'',c?`<span>👤 ${esc(c.name)}</span>`:'',f.projectId&&pName(f.projectId)?`<span>▸ ${esc(pName(f.projectId))}</span>`:'',waited!==null&&!done?`<span>wartet seit ${waited} T</span>`:''].filter(Boolean).join('');
  const mail=c&&c.email&&!done?`<a class="btn sm" href="${mailto(c,f)}" title="Nachfrage per E-Mail">✉ Nachfassen</a>`:'';
  return`<div class="row${done?' done':''}"><input type="checkbox" title="Erhalten" data-act="toggleFu" data-id="${f.id}"${done?' checked':''}>
   <div class="grow" data-act="edit" data-type="followups" data-id="${f.id}"><div class="title">${esc(f.what)}</div>${meta?`<div class="meta">${meta}</div>`:''}</div>
@@ -488,7 +488,7 @@ function dayRow(t,mode,extra=''){
  const btn=done?'':mode==='today'?`<button class="btn sm" data-act="toInbox" data-id="${t.id}" title="Zurück in den Eingang">↩ Eingang</button>`:`<button class="btn sm" data-act="toToday" data-id="${t.id}">→ Heute</button>`;
  return`<div class="row${done?' done':' drag'}"${done?'':` data-drag="${t.id}"`}><input type="checkbox" title="Erledigt" data-act="toggleTodo" data-id="${t.id}"${done?' checked':''}>
   <div class="grow" data-act="edit" data-type="todos" data-id="${t.id}"><div class="title">${esc(t.title)}</div><div class="meta">${meta}</div></div>
-  <div class="side">${done?'':due(t.due)}${btn}</div></div>`;
+  <div class="side">${done?'':due(t.due)}${!done&&!t.fuId?`<button class="btn sm" data-act="waitFor" data-id="${t.id}" title="Erledigt, warte auf Rückmeldung → Wiedervorlage">⏳ Warte auf Antwort</button>`:''}${btn}</div></div>`;
 }
 function sugRow(x){
  if(x.kind==='todo')return dayRow(x.t,'sugg',`<span class="badge ${x.cls}">${x.reason}</span>`);
@@ -990,6 +990,9 @@ const A={
  close(){closeModal()},
  toggleTodo(el){const t=byId('todos',el.dataset.id);if(t.status==='erledigt'){t.status='offen';t.doneAt=''}else{t.status='erledigt';t.doneAt=today();
   const f=t.fuId&&byId('followups',t.fuId);if(f&&f.status!=='erledigt'){f.due=addDays(today(),7);toast('Nachgefasst. Nächste Wiedervorlage am '+fmt(f.due))}}save();render();refreshDetail()},
+ waitFor(el){const t=byId('todos',el.dataset.id);if(!t)return;const T=today();
+  openForm('followups',null,{what:t.title,since:T,due:addDays(T,7),contactId:t.contactId||'',projectId:t.projectId||''},f=>{
+   f.fromTodo=t.id;t.status='erledigt';t.doneAt=T;save();render();refreshDetail();toast('Aufgabe erledigt, Wiedervorlage am '+fmt(f.due))})},
  toToday(el){const t=byId('todos',el.dataset.id);t.plan=today();t.slot=null;save();render()},
  toInbox(el){const t=byId('todos',el.dataset.id);t.plan='';t.slot=null;save();render()},
  unslot(el){const t=byId('todos',el.dataset.id);t.slot=null;save();render()},
