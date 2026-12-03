@@ -102,6 +102,69 @@ dialog::backdrop{background:rgba(10,14,20,.45)}
 .linkbtn{all:unset;color:var(--accent);cursor:pointer;font-size:12.5px}
 .linkbtn:hover{text-decoration:underline}
 .prio-hoch{color:var(--danger);font-weight:600}
+/* eigene Akzentfarbe */
+:root[data-accent]{--accent:var(--user-accent);--accent-weak:color-mix(in srgb,var(--user-accent) 13%,var(--panel))}
+@media (prefers-color-scheme:dark){:root[data-accent]:not([data-theme="light"]){--accent:color-mix(in srgb,var(--user-accent) 62%,#fff);--accent-weak:color-mix(in srgb,var(--user-accent) 24%,var(--panel))}}
+:root[data-accent][data-theme="dark"]{--accent:color-mix(in srgb,var(--user-accent) 62%,#fff);--accent-weak:color-mix(in srgb,var(--user-accent) 24%,var(--panel))}
+/* Heute */
+.today{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,440px);gap:16px;align-items:start}
+.tcol{display:flex;flex-direction:column;gap:16px;min-width:0}
+.cap{padding:12px 14px}
+.cap .captext{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13.5px;margin-bottom:8px}
+.capbar{height:12px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;position:relative}
+.capbar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.cap.over .capbar i{background:var(--danger)}
+.cap.over .capwarn{color:var(--danger);font-weight:600}
+.dur{font-variant-numeric:tabular-nums}
+.drag{cursor:grab;touch-action:none}
+.row.drag:hover{background:var(--panel2)}
+.dropzone.hot{outline:2px dashed var(--accent);outline-offset:-4px}
+.ghost{position:fixed;z-index:60;pointer-events:none;background:var(--accent);color:#fff;padding:5px 10px;border-radius:8px;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.25);max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
+.rcol{position:sticky;top:12px}
+.outside{padding:8px 14px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line)}
+.gridwrap{padding:10px 10px 14px 0;max-height:calc(100vh - 140px);overflow:auto}
+.grid{position:relative;margin-left:0}
+.gl{position:absolute;left:46px;right:0;border-top:1px dotted var(--line)}
+.gl.h{border-top:1px solid var(--line)}
+.gt{position:absolute;left:0;width:40px;text-align:right;font-size:11.5px;color:var(--muted);transform:translateY(-50%)}
+.gslot{position:absolute;left:46px;right:0;cursor:copy}
+.gslot:hover{background:var(--panel2)}
+.blk{position:absolute;left:52px;right:6px;border-radius:7px;padding:3px 8px;font-size:12.5px;overflow:hidden;line-height:1.3;border:1px solid transparent}
+.blk .bt{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blk .bm{opacity:.8;font-size:11.5px}
+.blk.fixed{background:var(--panel2);border-color:var(--line);color:var(--muted);cursor:pointer;background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(127,127,127,.08) 6px 12px)}
+.blk.task{background:var(--accent-weak);border-color:var(--accent);color:var(--text)}
+.blk.task.done{opacity:.55}
+.blk.task.done .bt{text-decoration:line-through}
+.blk .bx{position:absolute;top:2px;right:3px;border:0;background:transparent;cursor:pointer;color:var(--muted);font-size:13px;padding:0 4px}
+.blk .rz{position:absolute;left:0;right:0;bottom:0;height:7px;cursor:ns-resize}
+.blk .rz:after{content:"";position:absolute;left:50%;bottom:2px;width:22px;margin-left:-11px;border-top:2px solid var(--accent);opacity:.5}
+.preview{position:absolute;left:52px;right:6px;border-radius:7px;border:2px dashed var(--accent);background:var(--accent-weak);pointer-events:none;opacity:.8}
+.preview.bad{border-color:var(--danger);background:var(--danger-weak)}
+.nowline{position:absolute;left:46px;right:0;border-top:2px solid var(--danger);z-index:3;pointer-events:none}
+.reason{font-size:12px}
+.closeitem{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line)}
+.closeitem:last-child{border-bottom:0}
+.closeitem .grow{flex:1 1 200px;min-width:0}
+.closeitem select{padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.hint{font-size:12.5px;color:var(--muted)}
+/* Einstellungen */
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:16px}
+.setbody{padding:14px;display:flex;flex-direction:column;gap:12px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sw{width:28px;height:28px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.sw.on{box-shadow:0 0 0 2px var(--text)}
+.swatches input[type=color]{width:38px;height:30px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:6px 12px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--accent-weak);color:var(--accent);font-weight:600}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.checks label{display:flex;gap:6px;align-items:center}
+.inline{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.inline .field{flex:1 1 120px}
+code{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:0 4px;font-size:12.5px}
 .warnline{color:var(--warn)}
 @media (max-width:820px){
  .app{grid-template-columns:1fr}
@@ -114,13 +177,16 @@ dialog::backdrop{background:rgba(10,14,20,.45)}
  .form{grid-template-columns:1fr}
  .kv{grid-template-columns:1fr}
  .kv dt{margin-top:4px}
+ .rcol{position:static}
+ .gridwrap{max-height:none}
 }
+@media (max-width:1100px){.today{grid-template-columns:1fr}.rcol{position:static}}
 </style>
 </head>
 <body>
 <div class="app">
  <aside>
-  <div class="brand">Referenten-Cockpit<small>Klinik-Organisation</small></div>
+  <div class="brand" id="brand">Referenten-Cockpit<small>Klinik-Organisation</small></div>
   <nav class="nav" id="nav"></nav>
   <div class="side-foot">
    <div id="fileNote"></div>
@@ -131,6 +197,7 @@ dialog::backdrop{background:rgba(10,14,20,.45)}
     <button class="btn sm" data-act="theme" title="Hell/Dunkel">◐</button>
    </div>
    <div id="storageNote"></div>
+   <div class="hint">Backups auf dem persönlichen Netzlaufwerk speichern, nicht in einer Cloud.</div>
   </div>
  </aside>
  <main>
@@ -145,6 +212,7 @@ dialog::backdrop{background:rgba(10,14,20,.45)}
 </div>
 <dialog id="modal"><div id="mcontent"></div></dialog>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
+<input type="file" id="outlookFile" accept="application/json,.json" hidden>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -171,6 +239,10 @@ function due(s){
  return`<span class="badge">${fmt(s)}</span>`;
 }
 
+const hm=t=>{if(!t)return null;const[h,m]=t.split(':').map(Number);return h*60+(m||0)};
+const mh=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+const durTxt=n=>{n=Math.round(n||0);if(!n)return'0 min';const h=Math.floor(n/60),m=n%60;return(h?h+' h':'')+(h&&m?' ':'')+(m?m+' min':'')};
+const NEUTRAL_PH='Neutral formulieren, keine Patientennamen (z. B. „Rückruf Station 3 wg. Befund“)';
 const ROLES=['Klinikdirektor/in','Stellv. Klinikdirektor/in','Leitende/r Oberarzt/-ärztin','Oberarzt/-ärztin','Facharzt/-ärztin','Assistenzarzt/-ärztin','Pflegedienstleitung','Stationsleitung','Sekretariat','Kaufmännische Leitung','Controlling','Medizincontrolling','Qualitätsmanagement','Personalabteilung','IT','Einkauf','Ärztliche Direktion','Pflegedirektion','Dekanat','Personalrat','Extern'];
 const GREMIEN=['Oberarztbesprechung','Klinikkonferenz','Leitungsrunde','Jour fixe Klinikdirektor/in','M&M-Konferenz','Qualitätszirkel','Budget-/Controllinggespräch','Stationsleitungsrunde','Projektmeeting','Mitarbeitendengespräch'];
 const DEFAULT_SNIPPETS=[
@@ -181,12 +253,15 @@ const DEFAULT_SNIPPETS=[
 ];
 
 /* ---------- Daten ---------- */
-const TYPES=['todos','followups','contacts','projects','meetings','snippets'];
-function blank(){const d={meta:{}};TYPES.forEach(t=>d[t]=[]);return d}
+const TYPES=['todos','followups','contacts','projects','meetings','snippets','appointments'];
+const DEFAULT_SETTINGS={title:'Referenten-Cockpit',subtitle:'Klinik-Organisation',accent:'',theme:'system',hidden:[],start:'heute',workStart:'08:00',workEnd:'16:30',defaultDuration:30};
+function blank(){const d={meta:{},settings:{},importLog:[]};TYPES.forEach(t=>d[t]=[]);return d}
 function load(){
- try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);const b=blank();return Object.assign(b,d,{meta:d.meta||{}})}}catch(e){}
+ try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);return normalize(d)}}catch(e){}
  const d=blank();d.snippets=DEFAULT_SNIPPETS.map(s=>({id:uid(),...s}));return d;
 }
+function normalize(d){const b=blank();const o=Object.assign(b,d,{meta:d.meta||{},settings:d.settings||{},importLog:d.importLog||[]});TYPES.forEach(t=>{if(!Array.isArray(o[t]))o[t]=[]});return o}
+const cfg=()=>Object.assign({},DEFAULT_SETTINGS,db.settings);
 let db=load();
 let storageOk=true;
 function persistLocal(){try{localStorage.setItem(KEY,JSON.stringify(db));storageOk=true}catch(e){storageOk=false}}
@@ -204,19 +279,23 @@ const sortedContacts=()=>[...db.contacts].sort((a,b)=>a.name.localeCompare(b.nam
 /* ---------- Schema / Formulare ---------- */
 const SCHEMA={
  todos:{neu:'Neue Aufgabe',one:'Aufgabe',fields:[
-  {k:'title',l:'Aufgabe',t:'text',req:1,wide:1},
+  {k:'title',l:'Aufgabe',t:'text',req:1,wide:1,ph:NEUTRAL_PH},
   {k:'due',l:'Fällig am',t:'date'},
+  {k:'duration',l:'Geschätzte Dauer (Minuten)',t:'number',min:5,step:5,d:()=>cfg().defaultDuration},
+  {k:'plan',l:'Eingeplant für (leer = Eingang)',t:'date'},
+  {k:'source',l:'Quelle',t:'select',o:[['manuell','Manuell'],['outlook','Outlook']],d:'manuell'},
   {k:'priority',l:'Priorität',t:'select',o:[['hoch','Hoch'],['mittel','Mittel'],['niedrig','Niedrig']],d:'mittel'},
   {k:'status',l:'Status',t:'select',o:[['offen','Offen'],['arbeit','In Arbeit'],['erledigt','Erledigt']],d:'offen'},
   {k:'projectId',l:'Projekt',t:'project'},
   {k:'contactId',l:'Kontakt',t:'contact'},
   {k:'notes',l:'Notizen',t:'textarea'}]},
  followups:{neu:'Neue Wiedervorlage',one:'Wiedervorlage',fields:[
-  {k:'what',l:'Was wird erwartet?',t:'text',req:1,wide:1},
-  {k:'contactId',l:'Von wem?',t:'contact'},
+  {k:'what',l:'Thema (neutral)',t:'text',req:1,wide:1,ph:NEUTRAL_PH},
+  {k:'party',l:'Ansprechpartner (Funktion / Stelle)',t:'text',ph:'z. B. Stationsleitung 3B, Controlling',list:()=>[...new Set([...ROLES,...db.followups.map(f=>f.party).filter(Boolean)])]},
+  {k:'contactId',l:'Kontakt (optional)',t:'contact'},
+  {k:'since',l:'Gesendet am',t:'date',d:()=>today()},
+  {k:'due',l:'Nachfassen am',t:'date',d:()=>addDays(today(),7)},
   {k:'projectId',l:'Projekt',t:'project'},
-  {k:'since',l:'Angefragt am',t:'date',d:()=>today()},
-  {k:'due',l:'Wiedervorlage am',t:'date',d:()=>addDays(today(),7)},
   {k:'status',l:'Status',t:'select',o:[['offen','Offen'],['erledigt','Erhalten / erledigt']],d:'offen'},
   {k:'notes',l:'Notizen',t:'textarea'}]},
  contacts:{neu:'Neuer Kontakt',one:'Kontakt',fields:[
@@ -239,7 +318,8 @@ const SCHEMA={
   {k:'gremium',l:'Gremium / Anlass',t:'text',req:1,list:()=>[...new Set([...GREMIEN,...db.meetings.map(m=>m.gremium)])]},
   {k:'projectId',l:'Projekt',t:'project'},
   {k:'date',l:'Datum',t:'date',d:()=>today(),req:1},
-  {k:'time',l:'Uhrzeit',t:'time'},
+  {k:'time',l:'Beginn',t:'time'},
+  {k:'end',l:'Ende (für das Tagesraster)',t:'time'},
   {k:'location',l:'Ort',t:'text'},
   {k:'participants',l:'Teilnehmende',t:'contacts'},
   {k:'agenda',l:'Tagesordnung',t:'textarea',rows:5},
@@ -247,8 +327,17 @@ const SCHEMA={
  snippets:{neu:'Neuer Textbaustein',one:'Textbaustein',fields:[
   {k:'title',l:'Titel',t:'text',req:1},
   {k:'category',l:'Kategorie',t:'text',list:()=>[...new Set(['E-Mail','Termin','Protokoll','Stellungnahme',...db.snippets.map(s=>s.category).filter(Boolean)])]},
-  {k:'text',l:'Text ([Platzhalter] in eckigen Klammern)',t:'textarea',rows:10}]}
+  {k:'text',l:'Text ([Platzhalter] in eckigen Klammern)',t:'textarea',rows:10}]},
+ appointments:{neu:'Neuer Termin',one:'Termin',fields:[
+  {k:'title',l:'Kurzer Titel',t:'text',req:1,wide:1,ph:NEUTRAL_PH},
+  {k:'date',l:'Datum',t:'date',req:1,d:()=>today()},
+  {k:'start',l:'Beginn',t:'time',req:1,d:()=>cfg().workStart},
+  {k:'end',l:'Ende',t:'time',req:1},
+  {k:'source',l:'Quelle',t:'select',o:[['manuell','Manuell'],['outlook','Outlook']],d:'manuell'}],
+  validate:o=>hm(o.end)>hm(o.start)?'':'Das Ende muss nach dem Beginn liegen.'}
 };
+SCHEMA.meetings.validate=o=>o.time&&o.end&&hm(o.end)<=hm(o.time)?'Das Ende muss nach dem Beginn liegen.':'';
+SCHEMA.followups.validate=o=>o.what?'':'Bitte ein Thema angeben.';
 
 function fieldHTML(f,v){
  const id='f_'+f.k;let inp;
@@ -260,7 +349,7 @@ function fieldHTML(f,v){
   case'project':inp=`<select id="${id}"><option value="">–</option>${db.projects.filter(p=>p.status!=='abgeschlossen'||p.id===v).map(p=>opt(p.id,esc(p.name),v)).join('')}</select>`;break;
   case'contacts':{const s=new Set(v||[]);inp=`<div class="checklist" id="${id}">${sortedContacts().map(c=>`<label><input type="checkbox" value="${c.id}"${s.has(c.id)?' checked':''}> ${esc(c.name)}</label>`).join('')||'<span class="muted">Noch keine Kontakte angelegt</span>'}</div>`;break}
   default:{const list=f.list?(typeof f.list==='function'?f.list():f.list):null;
-   inp=`<input id="${id}" type="${f.t}" value="${esc(v)}"${f.req?' required':''}${list?` list="dl_${f.k}"`:''}>`+(list?`<datalist id="dl_${f.k}">${list.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`:'')}
+   inp=`<input id="${id}" type="${f.t}" value="${esc(v)}"${f.req?' required':''}${f.ph?` placeholder="${esc(f.ph)}"`:''}${f.min!=null?` min="${f.min}"`:''}${f.step?` step="${f.step}"`:''}${list?` list="dl_${f.k}"`:''}>`+(list?`<datalist id="dl_${f.k}">${list.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`:'')}
  }
  const wide=f.wide||f.t==='textarea'||f.t==='contacts';
  return`<div class="field${wide?' wide':''}"><label for="${id}">${esc(f.l)}${f.req?' *':''}</label>${inp}</div>`;
@@ -277,14 +366,18 @@ function openForm(type,item,defaults={},after){
  setTimeout(()=>{const first=$('#form input:not([type=checkbox]),#form select');first&&first.focus()},30);
  $('#form').onsubmit=e=>{
   e.preventDefault();
-  const o=item||{id:uid(),created:today()};
+  const o=item?{...item}:{id:uid(),created:today()};
   for(const f of S.fields){
    if(f.t==='contacts')o[f.k]=$$(`#f_${f.k} input:checked`).map(i=>i.value);
+   else if(f.t==='number'){const n=parseInt($('#f_'+f.k).value,10);o[f.k]=n>0?n:''}
    else o[f.k]=$('#f_'+f.k).value.trim();
   }
+  if(S.validate){const msg=S.validate(o);if(msg){alert(msg);return}}
+  if(type==='todos'&&item&&(o.plan!==item.plan||o.duration!==item.duration))o.slot=o.plan===item.plan?item.slot:null;
+  if(type==='todos'&&o.slot!=null&&o.plan){const f=fitsSlot(o.plan,o.slot,o.duration||cfg().defaultDuration,o.id);if(!f)o.slot=null}
   if(type==='meetings'&&!o.decisions)o.decisions=[];
   if(type==='todos')o.doneAt=o.status==='erledigt'?(o.doneAt||today()):'';
-  if(isNew)db[type].push(o);
+  if(isNew)db[type].push(o);else Object.assign(item,o);
   save();closeModal();render();toast('Gespeichert');
   if(after)after(o);
  };
@@ -317,6 +410,8 @@ function todoRow(t){
   t.status==='arbeit'?'<span class="badge accent">In Arbeit</span>':'',
   t.projectId&&pName(t.projectId)?`<span>▸ ${esc(pName(t.projectId))}</span>`:'',
   t.contactId&&cName(t.contactId)?`<span>👤 ${esc(cName(t.contactId))}</span>`:'',
+  durOf(t)?`<span class="dur">⏱ ${durTxt(durOf(t))}</span>`:'',
+  !done&&t.plan===today()?'<span class="badge accent">Heute</span>':'',
   done&&t.doneAt?`<span>erledigt ${fmt(t.doneAt)}</span>`:''
  ].filter(Boolean).join('');
  return`<div class="row${done?' done':''}"><input type="checkbox" title="Erledigt" data-act="toggleTodo" data-id="${t.id}"${done?' checked':''}>
@@ -326,7 +421,7 @@ function todoRow(t){
 function fuRow(f){
  const done=f.status==='erledigt';const c=byId('contacts',f.contactId);
  const waited=f.since?diff(f.since,today()):null;
- const meta=[c?`<span>👤 ${esc(c.name)}</span>`:'',f.projectId&&pName(f.projectId)?`<span>▸ ${esc(pName(f.projectId))}</span>`:'',waited!==null&&!done?`<span>wartet seit ${waited} T</span>`:''].filter(Boolean).join('');
+ const meta=[f.party?`<span>${esc(f.party)}</span>`:'',c?`<span>👤 ${esc(c.name)}</span>`:'',f.projectId&&pName(f.projectId)?`<span>▸ ${esc(pName(f.projectId))}</span>`:'',waited!==null&&!done?`<span>wartet seit ${waited} T</span>`:''].filter(Boolean).join('');
  const mail=c&&c.email&&!done?`<a class="btn sm" href="${mailto(c,f)}" title="Nachfrage per E-Mail">✉ Nachfassen</a>`:'';
  return`<div class="row${done?' done':''}"><input type="checkbox" title="Erhalten" data-act="toggleFu" data-id="${f.id}"${done?' checked':''}>
   <div class="grow" data-act="edit" data-type="followups" data-id="${f.id}"><div class="title">${esc(f.what)}</div>${meta?`<div class="meta">${meta}</div>`:''}</div>
@@ -346,10 +441,274 @@ function meetRow(m){
 }
 const listBox=(rows,emptyText)=>rows.length?`<div class="list">${rows.join('')}</div>`:`<div class="empty">${emptyText}</div>`;
 
+/* ---------- Heute / Tagesplanung ---------- */
+const PX=1.25; // Pixel pro Minute im Tagesraster
+const work=()=>{const c=cfg();const s=hm(c.workStart)??480;let e=hm(c.workEnd)??990;if(e<=s)e=s+60;return{s,e}};
+const durOf=t=>+t.duration||0;
+const blkDur=t=>durOf(t)||cfg().defaultDuration;
+const dayTodos=d=>db.todos.filter(t=>t.plan===d);
+function fixedFor(d){
+ const a=db.appointments.filter(x=>x.date===d&&x.start&&x.end).map(x=>({id:x.id,type:'appointments',title:x.title,s:hm(x.start),e:hm(x.end),src:x.source}));
+ const m=db.meetings.filter(x=>x.date===d&&x.time).map(x=>({id:x.id,type:'meetings',title:x.gremium,s:hm(x.time),e:x.end?hm(x.end):hm(x.time)+60,src:'sitzung'}));
+ return[...a,...m].filter(x=>x.e>x.s).sort((p,q)=>p.s-q.s);
+}
+function busyMinutes(d){
+ const{s,e}=work();const iv=fixedFor(d).map(x=>[Math.max(s,x.s),Math.min(e,x.e)]).filter(([a,b])=>b>a).sort((p,q)=>p[0]-q[0]);
+ let tot=0,cs=0,ce=0;for(const[a,b]of iv){if(a>=ce){tot+=ce-cs;cs=a;ce=b}else ce=Math.max(ce,b)}return tot+ce-cs;
+}
+function capacity(d){
+ const{s,e}=work();const busy=busyMinutes(d);const free=e-s-busy;const ts=dayTodos(d);const planned=ts.reduce((a,t)=>a+durOf(t),0);
+ return{total:e-s,busy,free,planned,over:planned-free,noEst:ts.filter(t=>!durOf(t)).length,done:ts.filter(t=>t.status==='erledigt').reduce((a,t)=>a+durOf(t),0)};
+}
+function occupied(d,exceptId){return[...fixedFor(d).map(x=>[x.s,x.e]),...dayTodos(d).filter(t=>t.slot!=null&&t.id!==exceptId).map(t=>[t.slot,t.slot+blkDur(t)])]}
+function fitsSlot(d,start,dur,id){const{s,e}=work();if(start<s||start+dur>e)return false;return!occupied(d,id).some(([a,b])=>start<b&&start+dur>a)}
+function suggestions(){
+ const T=today(),out=[];
+ for(const t of openTodos()){
+  if(t.plan&&t.plan>=T)continue;
+  if(t.plan&&t.plan<T)out.push({kind:'todo',t,reason:`Übertrag vom ${fmt(t.plan)}`,cls:'warn'});
+  else if(t.due&&t.due<T)out.push({kind:'todo',t,reason:'überfällig',cls:'danger'});
+  else if(t.due===T)out.push({kind:'todo',t,reason:'heute fällig',cls:'warn'});
+ }
+ for(const f of openFus()){
+  if(!f.due||f.due>T)continue;
+  if(db.todos.some(t=>t.fuId===f.id&&t.status!=='erledigt'))continue;
+  out.push({kind:'fu',f,reason:f.due<T?'Nachfassen überfällig':'Nachfassen heute',cls:f.due<T?'danger':'warn'});
+ }
+ return out;
+}
+const quickHTML=()=>`<form class="quick" id="quickAdd"><input id="qaTitle" placeholder="${esc(NEUTRAL_PH)}" title="Schnelleingabe (Tastenkürzel: N)"><input id="qaDur" type="number" min="5" step="5" placeholder="Min." title="Geschätzte Dauer in Minuten" style="flex:0 0 84px"><input id="qaDate" type="date" title="Fällig am (optional)"><button class="btn primary" title="Anlegen (Enter)">+</button></form>`;
+function dayRow(t,mode,extra=''){
+ const done=t.status==='erledigt',d=durOf(t);
+ const meta=[extra,d?`<span class="dur">⏱ ${durTxt(d)}</span>`:'<span class="warnline">⏱ ohne Schätzung</span>',
+  t.source==='outlook'?'<span class="badge">Outlook</span>':'',
+  mode==='today'&&t.slot!=null?`<span class="badge accent">${mh(t.slot)}–${mh(t.slot+blkDur(t))}</span>`:'',
+  t.projectId&&pName(t.projectId)?`<span>▸ ${esc(pName(t.projectId))}</span>`:'',
+  t.notes?`<span title="${esc(t.notes)}">📝 Notiz</span>`:''].filter(Boolean).join('');
+ const btn=done?'':mode==='today'?`<button class="btn sm" data-act="toInbox" data-id="${t.id}" title="Zurück in den Eingang">↩ Eingang</button>`:`<button class="btn sm" data-act="toToday" data-id="${t.id}">→ Heute</button>`;
+ return`<div class="row${done?' done':' drag'}"${done?'':` data-drag="${t.id}"`}><input type="checkbox" title="Erledigt" data-act="toggleTodo" data-id="${t.id}"${done?' checked':''}>
+  <div class="grow" data-act="edit" data-type="todos" data-id="${t.id}"><div class="title">${esc(t.title)}</div><div class="meta">${meta}</div></div>
+  <div class="side">${done?'':due(t.due)}${btn}</div></div>`;
+}
+function sugRow(x){
+ if(x.kind==='todo')return dayRow(x.t,'sugg',`<span class="badge ${x.cls}">${x.reason}</span>`);
+ const f=x.f,c=byId('contacts',f.contactId);
+ const mail=c&&c.email?`<a class="btn sm" href="${mailto(c,f)}" title="Nachfrage per E-Mail">✉</a>`:'';
+ return`<div class="row"><input type="checkbox" title="Antwort erhalten – erledigt" data-act="toggleFu" data-id="${f.id}">
+  <div class="grow" data-act="edit" data-type="followups" data-id="${f.id}"><div class="title">Nachfassen: ${esc(f.what)}</div>
+  <div class="meta"><span class="badge ${x.cls}">${x.reason}</span>${f.party?`<span>${esc(f.party)}</span>`:''}${c?`<span>👤 ${esc(c.name)}</span>`:''}${f.since?`<span>gesendet ${fmt(f.since)}</span>`:''}</div></div>
+  <div class="side">${mail}<button class="btn sm" data-act="snooze" data-id="${f.id}" title="Nachfassen um 7 Tage verschieben">+7 T</button><button class="btn sm" data-act="fuToToday" data-id="${f.id}">→ Heute</button></div></div>`;
+}
+function gridHTML(T){
+ const{s,e}=work();let h='';
+ for(let m=s;m<=e;m+=15){const y=(m-s)*PX,full=m%60===0;
+  h+=`<div class="gl${full?' h':''}" style="top:${y}px"></div>`;
+  if(full||m===s||m===e)h+=`<div class="gt" style="top:${y}px">${mh(m)}</div>`;
+  if(m<e)h+=`<div class="gslot" data-act="slotNew" data-m="${m}" style="top:${y}px;height:${15*PX}px" title="${mh(m)} – Termin anlegen"></div>`;
+ }
+ for(const x of fixedFor(T)){const a=Math.max(s,x.s),b=Math.min(e,x.e);if(b<=a)continue;
+  h+=`<div class="blk fixed" data-act="${x.type==='meetings'?'detail':'edit'}" data-type="${x.type}" data-id="${x.id}" style="top:${(a-s)*PX}px;height:${(b-a)*PX-2}px" title="${esc(x.title)} · ${mh(x.s)}–${mh(x.e)}"><div class="bt">${esc(x.title)}</div><div class="bm">${mh(x.s)}–${mh(x.e)}${x.src==='outlook'?' · Outlook':x.src==='sitzung'?' · Sitzung':''}</div></div>`}
+ for(const t of dayTodos(T).filter(t=>t.slot!=null)){const d=blkDur(t),done=t.status==='erledigt';
+  h+=`<div class="blk task${done?' done':' drag'}"${done?'':` data-drag="${t.id}"`} data-act="edit" data-type="todos" data-id="${t.id}" style="top:${(t.slot-s)*PX}px;height:${d*PX-2}px"><div class="bt">${esc(t.title)}</div><div class="bm">${mh(t.slot)}–${mh(t.slot+d)} · ${durTxt(d)}</div><button class="bx" data-act="unslot" data-id="${t.id}" title="Zurück in die Liste">✕</button>${done?'':`<div class="rz" data-rz="${t.id}" title="Länge ändern"></div>`}</div>`}
+ const n=new Date(),nm=n.getHours()*60+n.getMinutes();
+ if(T===today()&&nm>=s&&nm<=e)h+=`<div class="nowline" style="top:${(nm-s)*PX}px"></div>`;
+ return`<div class="grid" id="grid" style="height:${(e-s)*PX+1}px">${h}</div>`;
+}
+function heuteView(){
+ const T=today(),c=cfg(),cap=capacity(T),ts=dayTodos(T);
+ const open=ts.filter(t=>t.status!=='erledigt').sort((a,b)=>(a.slot??1e4)-(b.slot??1e4)||prioRank[a.priority]-prioRank[b.priority]);
+ const doneT=ts.filter(t=>t.status==='erledigt');
+ const sg=suggestions(),sgIds=new Set(sg.filter(x=>x.kind==='todo').map(x=>x.t.id));
+ const inbox=sortTodos(openTodos().filter(t=>!t.plan&&!sgIds.has(t.id)));
+ const pct=cap.free>0?Math.min(100,cap.planned/cap.free*100):(cap.planned?100:0);
+ const{s,e}=work();const outside=fixedFor(T).filter(x=>x.e<=s||x.s>=e);
+ return`<div class="today"><div class="tcol">
+  <div class="panel cap${cap.over>0?' over':''}" id="cap"><div class="captext"><span><b>Geplant ${durTxt(cap.planned)}</b> von ${durTxt(Math.max(0,cap.free))} frei</span>
+   <span class="capwarn" id="capmsg">${cap.over>0?`⚠ Überplant um ${durTxt(cap.over)}`:`noch ${durTxt(-cap.over)} Luft`}</span></div>
+   <div class="capbar" title="Geplant gegen freie Zeit"><i style="width:${pct}%"></i></div>
+   <div class="meta"><span>Arbeitszeit ${durTxt(cap.total)}</span><span>Termine ${durTxt(cap.busy)}</span>${cap.done?`<span>davon erledigt ${durTxt(cap.done)}</span>`:''}${cap.noEst?`<span class="warnline">${cap.noEst} Aufgabe${cap.noEst>1?'n':''} ohne Schätzung</span>`:''}</div></div>
+  <div class="panel dropzone" data-dropzone="today" id="todayList"><h3>Heute <span class="muted">${open.length} offen${doneT.length?` · ${doneT.length} erledigt`:''}</span></h3>
+   ${listBox(open.map(t=>dayRow(t,'today')),'Noch nichts für heute eingeplant. Übernimm Vorschläge oder Aufgaben aus dem Eingang mit „→ Heute“ oder zieh sie direkt ins Tagesraster.')}
+   ${doneT.length?`<details><summary class="hint" style="padding:8px 14px;cursor:pointer">Erledigt (${doneT.length})</summary>${listBox(doneT.map(t=>dayRow(t,'today')),'')}</details>`:''}</div>
+  <div class="panel" id="suggList"><h3>Vorschläge für heute <span class="muted">${sg.length}</span></h3>${listBox(sg.map(sugRow),'Keine Vorschläge: nichts überfällig, fällig oder übertragen.')}</div>
+  <div class="panel dropzone" data-dropzone="inbox" id="inboxList"><h3>Eingang <span class="muted">${inbox.length}</span></h3>${quickHTML()}${listBox(inbox.map(t=>dayRow(t,'inbox')),'Der Eingang ist leer.')}</div>
+ </div>
+ <div class="panel rcol"><h3>Tagesraster <span class="muted">${esc(c.workStart)}–${esc(c.workEnd)} · 15 min</span></h3>
+  ${outside.length?`<div class="outside">Außerhalb der Arbeitszeit: ${outside.map(x=>`${mh(x.s)}–${mh(x.e)} ${esc(x.title)}`).join(' · ')}</div>`:''}
+  <div class="gridwrap">${gridHTML(T)}</div>
+  <div class="hint" style="padding:0 14px 12px">Aufgaben aus „Heute“ oder dem Eingang ins Raster ziehen. Blöcke verschieben, unten an der Kante die Länge ändern, mit ✕ zurück in die Liste. Klick in eine freie Zeile legt einen Termin an.</div></div></div>`;
+}
+
+/* ---------- Drag & Drop (Zeiger-Ereignisse, ohne Bibliothek) ---------- */
+let drag=null,suppressNext=false;
+function suppressClick(){suppressNext=true;setTimeout(()=>{suppressNext=false},0)}
+function endDrag(){if(drag&&drag.ghost)drag.ghost.remove();$('#gpreview')&&$('#gpreview').remove();$$('.dropzone.hot').forEach(z=>z.classList.remove('hot'));document.body.classList.remove('dragging')}
+document.addEventListener('pointerdown',e=>{
+ if(e.button!==0||view!=='heute')return;
+ const rz=e.target.closest('[data-rz]');
+ if(rz){const blk=rz.closest('.blk'),t=byId('todos',rz.dataset.rz);if(!t)return;e.preventDefault();
+  drag={mode:'resize',t,blk,top:blk.getBoundingClientRect().top,dur:blkDur(t)};document.body.classList.add('dragging');return}
+ const src=e.target.closest('[data-drag]');if(!src||e.target.closest('button,input,a,select,textarea'))return;
+ const t=byId('todos',src.dataset.drag);if(!t)return;
+ const fromGrid=src.classList.contains('blk');
+ drag={mode:'move',t,src,fromGrid,offY:fromGrid?e.clientY-src.getBoundingClientRect().top:Math.min(12,blkDur(t)*PX/2),x0:e.clientX,y0:e.clientY,started:false,target:null};
+});
+document.addEventListener('pointermove',e=>{
+ if(!drag)return;
+ if(drag.mode==='resize'){
+  const{e:we}=work(),st=drag.t.slot;
+  let d=Math.max(15,Math.round((e.clientY-drag.top)/PX/15)*15);
+  const lim=Math.min(we,...occupied(today(),drag.t.id).map(([a])=>a).filter(a=>a>st))-st;
+  d=Math.min(d,lim);drag.dur=d;drag.blk.style.height=(d*PX-2)+'px';
+  drag.blk.querySelector('.bm').textContent=`${mh(st)}–${mh(st+d)} · ${durTxt(d)}`;return;
+ }
+ if(!drag.started){
+  if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<6)return;
+  drag.started=true;document.body.classList.add('dragging');
+  drag.ghost=document.createElement('div');drag.ghost.className='ghost';drag.ghost.textContent=`${drag.t.title} · ${durTxt(blkDur(drag.t))}`;document.body.appendChild(drag.ghost);
+  if(drag.fromGrid)drag.src.style.opacity='.35';
+ }
+ drag.ghost.style.left=(e.clientX+12)+'px';drag.ghost.style.top=(e.clientY+10)+'px';
+ $$('.dropzone.hot').forEach(z=>z.classList.remove('hot'));drag.target=null;
+ const grid=$('#grid');let pv=$('#gpreview');
+ if(grid){const r=grid.getBoundingClientRect();
+  if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top-10&&e.clientY<=r.bottom+10){
+   const{s}=work(),dur=blkDur(drag.t);const m=s+Math.round((e.clientY-drag.offY-r.top)/PX/15)*15;
+   const ok=fitsSlot(today(),m,dur,drag.t.id);
+   if(!pv){pv=document.createElement('div');pv.id='gpreview';pv.className='preview';grid.appendChild(pv)}
+   pv.classList.toggle('bad',!ok);pv.style.top=((m-s)*PX)+'px';pv.style.height=(dur*PX-2)+'px';
+   drag.target={kind:'grid',m,ok};return;
+  }}
+ if(pv)pv.remove();
+ const el=document.elementFromPoint(e.clientX,e.clientY),zone=el&&el.closest('[data-dropzone]');
+ if(zone){zone.classList.add('hot');drag.target={kind:zone.dataset.dropzone}}
+});
+document.addEventListener('pointerup',()=>{
+ if(!drag)return;const d=drag;endDrag();drag=null;
+ if(d.mode==='resize'){suppressClick();if(d.dur!==blkDur(d.t)){d.t.duration=d.dur;save();toast('Dauer: '+durTxt(d.dur))}render();return}
+ if(!d.started)return;
+ suppressClick();
+ const T=today(),tg=d.target;
+ if(tg&&tg.kind==='grid'){
+  if(!tg.ok){toast('Kein Platz: überschneidet sich mit einem Termin, einem Block oder dem Arbeitszeitende');render();return}
+  if(!durOf(d.t))d.t.duration=cfg().defaultDuration;
+  d.t.plan=T;d.t.slot=tg.m;save();render();toast(`Eingeplant ${mh(tg.m)}–${mh(tg.m+durOf(d.t))}`);return;
+ }
+ if(tg&&tg.kind==='today'){d.t.plan=T;d.t.slot=null;save();render();return}
+ if(tg&&tg.kind==='inbox'){d.t.plan='';d.t.slot=null;save();render();return}
+ render();
+});
+document.addEventListener('pointercancel',()=>{if(drag){endDrag();drag=null;render()}});
+
+/* ---------- Tagesabschluss ---------- */
+function closeDay(){
+ const T=today(),tom=addDays(T,1);
+ const doneT=db.todos.filter(t=>t.status==='erledigt'&&t.doneAt===T);
+ const open=dayTodos(T).filter(t=>t.status!=='erledigt');
+ const fus=openFus().filter(f=>f.due===tom);
+ modal(`<div class="mhead"><h2>Tag abschließen · ${fmtShort(T)}</h2><button class="btn sm" data-act="close">✕</button></div>
+ <div class="mbody">
+  <div class="sec" style="margin-top:0">Erledigt heute (${doneT.length})</div>
+  <div class="box">${listBox(doneT.map(t=>`<div class="row done"><div class="grow" style="cursor:default"><div class="title">${esc(t.title)}</div></div><div class="side">${durOf(t)?`<span class="badge">${durTxt(durOf(t))}</span>`:''}</div></div>`),'Heute wurde nichts abgehakt.')}</div>
+  <div class="sec">Offen (${open.length})${open.length>1?`<span style="display:flex;gap:6px;text-transform:none;letter-spacing:0"><button class="btn sm" data-act="closeAll" data-v="tomorrow">Alle auf morgen</button><button class="btn sm" data-act="closeAll" data-v="inbox">Alle in den Eingang</button></span>`:''}</div>
+  <div class="box" id="closeList">${open.length?open.map(t=>`<div class="closeitem"><div class="grow"><div class="title">${esc(t.title)}</div><div class="meta">${durOf(t)?`<span>⏱ ${durTxt(durOf(t))}</span>`:''}${t.due?due(t.due):''}</div></div>
+   <select data-close="${t.id}" aria-label="Was passiert mit dieser Aufgabe?"><option value="tomorrow">Auf morgen</option><option value="inbox">Zurück in den Eingang</option><option value="delete">Löschen</option></select></div>`).join(''):'<div class="empty">Keine offenen Heute-Aufgaben.</div>'}</div>
+  <div class="sec">Morgen nachfassen (${fus.length})</div>
+  <div class="box">${listBox(fus.map(f=>`<div class="row"><div class="grow" style="cursor:default"><div class="title">${esc(f.what)}</div><div class="meta">${f.party?`<span>${esc(f.party)}</span>`:''}${f.contactId&&cName(f.contactId)?`<span>👤 ${esc(cName(f.contactId))}</span>`:''}${f.since?`<span>gesendet ${fmt(f.since)}</span>`:''}</div></div></div>`),'Für morgen ist kein Nachfassen fällig.')}</div>
+ </div>
+ <div class="mfoot"><button class="btn" data-act="close">Abbrechen</button><button class="btn primary" data-act="closeDayApply">Tag abschließen</button></div>`);
+}
+function closeDayApply(){
+ const T=today(),tom=addDays(T,1);const open=dayTodos(T).filter(t=>t.status!=='erledigt');
+ const n={tomorrow:0,inbox:0,delete:0};const del=new Set();
+ for(const t of open){
+  const sel=document.querySelector(`[data-close="${t.id}"]`);const v=sel?sel.value:'tomorrow';
+  if(v==='delete'){del.add(t.id);n.delete++}
+  else if(v==='inbox'){t.plan='';t.slot=null;n.inbox++}
+  else{t.plan=tom;t.slot=null;n.tomorrow++}
+ }
+ if(del.size)db.todos=db.todos.filter(t=>!del.has(t.id));
+ db.meta.lastClosed=T;save();closeModal();render();
+ toast(`Tag abgeschlossen: ${n.tomorrow} auf morgen, ${n.inbox} in den Eingang, ${n.delete} gelöscht`);
+}
+
+/* ---------- Outlook-Import (Variante C, vorbereitet) ---------- */
+// Erwartet eine lokale JSON-Datei:
+// { "termine":[{"datum":"YYYY-MM-DD","start":"HH:MM","ende":"HH:MM","betreff":"…"}],
+//   "mails":[{"betreff":"…","faellig":"YYYY-MM-DD","id":"optional, z. B. EntryID"}] }
+// start/ende dürfen auch als "YYYY-MM-DDTHH:MM" kommen. Bereits importierte Einträge werden übersprungen.
+function importOutlook(data){
+ const reD=/^\d{4}-\d{2}-\d{2}$/,reT=/^\d{2}:\d{2}$/;
+ const seen=new Set([...db.importLog,...db.appointments.map(a=>a.extKey),...db.todos.map(t=>t.extKey)].filter(Boolean));
+ const r={termine:0,mails:0,doppelt:0,ungueltig:0};
+ for(const x of (data&&data.termine)||[]){
+  let d=String(x.datum||''),st=String(x.start||''),en=String(x.ende||'');
+  if(st.includes('T')){d=d||st.slice(0,10);st=st.slice(11,16)}if(en.includes('T'))en=en.slice(11,16);
+  if(!reD.test(d)||!reT.test(st)||!reT.test(en)||hm(en)<=hm(st)){r.ungueltig++;continue}
+  const title=String(x.betreff||'Termin').slice(0,200);const key=`T|${d}|${st}|${en}|${title}`;
+  if(seen.has(key)){r.doppelt++;continue}seen.add(key);db.importLog.push(key);
+  db.appointments.push({id:uid(),date:d,start:st,end:en,title,source:'outlook',extKey:key});r.termine++;
+ }
+ for(const x of (data&&data.mails)||[]){
+  const title=String(x.betreff||'').slice(0,200);if(!title){r.ungueltig++;continue}
+  const f=reD.test(String(x.faellig||''))?x.faellig:'';const key=x.id?`M|${x.id}`:`M|${title}|${f}`;
+  if(seen.has(key)){r.doppelt++;continue}seen.add(key);db.importLog.push(key);
+  db.todos.push({id:uid(),created:today(),title,due:f,duration:'',plan:'',slot:null,source:'outlook',priority:'mittel',status:'offen',projectId:'',contactId:'',notes:'',extKey:key});r.mails++;
+ }
+ save();render();return r;
+}
+
+/* ---------- Einstellungen ---------- */
+const ACCENTS=[['','Standard (Blau)','#1f5fd1'],['#0f766e','Petrol','#0f766e'],['#15803d','Grün','#15803d'],['#7c3aed','Violett','#7c3aed'],['#be185d','Beere','#be185d'],['#c2410c','Orange','#c2410c'],['#475569','Schiefer','#475569']];
+function applySettings(){
+ const c=cfg(),r=document.documentElement;
+ if(c.theme==='light'||c.theme==='dark')r.dataset.theme=c.theme;else delete r.dataset.theme;
+ if(c.accent){r.dataset.accent='1';r.style.setProperty('--user-accent',c.accent)}else{delete r.dataset.accent;r.style.removeProperty('--user-accent')}
+ $('#brand').innerHTML=`${esc(c.title||'Referenten-Cockpit')}${c.subtitle?`<small>${esc(c.subtitle)}</small>`:''}`;
+ document.title=c.title||'Referenten-Cockpit';
+}
+const isVisible=k=>VIEWS[k]&&!VIEWS[k].hidden&&(VIEWS[k].fixed||!cfg().hidden.includes(k));
+const startView=()=>{const c=cfg();return isVisible(c.start)?c.start:(Object.keys(VIEWS).find(isVisible)||'settings')};
+function settingsView(){
+ const c=cfg(),mods=Object.entries(VIEWS).filter(([,v])=>!v.hidden&&!v.fixed);
+ return`<div class="setgrid">
+ <div class="panel"><h3>Darstellung</h3><div class="setbody">
+  <div class="field"><label for="s_title">Titel</label><input id="s_title" data-set="title" value="${esc(c.title)}" maxlength="60"></div>
+  <div class="field"><label for="s_sub">Untertitel</label><input id="s_sub" data-set="subtitle" value="${esc(c.subtitle)}" maxlength="80"></div>
+  <div class="field"><label>Akzentfarbe</label><div class="swatches">${ACCENTS.map(([v,l,col])=>`<button class="sw${c.accent===v?' on':''}" title="${l}" aria-label="${l}" data-act="setAccent" data-v="${v}" style="background:${col}"></button>`).join('')}
+   <label class="hint" style="display:flex;gap:6px;align-items:center">Eigene <input type="color" data-set="accent" value="${esc(c.accent||'#1f5fd1')}"></label></div></div>
+  <div class="field"><label>Modus</label><div><div class="seg">${[['system','System'],['light','Hell'],['dark','Dunkel']].map(([v,l])=>`<button class="${c.theme===v?'on':''}" data-act="setTheme" data-v="${v}">${l}</button>`).join('')}</div></div></div>
+ </div></div>
+ <div class="panel"><h3>Module</h3><div class="setbody">
+  <div class="hint">Ausgeblendete Bereiche verschwinden nur aus dem Menü. Ihre Daten bleiben erhalten.</div>
+  <div class="checks">${mods.map(([k,v])=>`<label><input type="checkbox" data-mod="${k}"${c.hidden.includes(k)?'':' checked'}> ${v.label}</label>`).join('')}</div>
+  <div class="field"><label for="s_start">Startansicht</label><select id="s_start" data-set="start">${mods.filter(([k])=>!c.hidden.includes(k)).map(([k,v])=>`<option value="${k}"${startView()===k?' selected':''}>${v.label}</option>`).join('')}</select></div>
+ </div></div>
+ <div class="panel"><h3>Arbeitszeit &amp; Planung</h3><div class="setbody">
+  <div class="inline">
+   <div class="field"><label for="s_ws">Beginn</label><input id="s_ws" type="time" step="900" data-set="workStart" value="${esc(c.workStart)}"></div>
+   <div class="field"><label for="s_we">Ende</label><input id="s_we" type="time" step="900" data-set="workEnd" value="${esc(c.workEnd)}"></div>
+   <div class="field"><label for="s_dd">Standarddauer (Min.)</label><input id="s_dd" type="number" min="5" step="5" data-set="defaultDuration" value="${esc(c.defaultDuration)}"></div></div>
+  <div class="hint">Grundlage für das Tagesraster und den Kapazitätsbalken. Die Standarddauer gilt für neue Aufgaben ohne eigene Schätzung.</div>
+ </div></div>
+ <div class="panel"><h3>Datensicherung</h3><div class="setbody">
+  <div class="hint">Alle Daten als JSON-Datei exportieren und bei Bedarf wieder importieren. <b>Backup auf dem persönlichen Netzlaufwerk speichern, nicht in einer Cloud.</b></div>
+  <div class="inline"><button class="btn" data-act="export">Exportieren</button><button class="btn" data-act="import">Importieren</button>${FS_OK?'<button class="btn" data-act="fileMenu">Datendatei …</button>':''}</div>
+ </div></div>
+ <div class="panel"><h3>Outlook-Import <span class="badge">vorbereitet</span></h3><div class="setbody">
+  <div class="hint">Liest eine lokale Datei mit Terminen (Beginn, Ende, Betreff) und markierten Mails (Betreff, Fälligkeit) ein, z. B. von einem Outlook-Makro. Bereits importierte Einträge werden beim erneuten Einlesen übersprungen.</div>
+  <div><button class="btn" data-act="outlookImport">Outlook-Datei einlesen …</button></div>
+  <details><summary class="hint" style="cursor:pointer">Erwartetes Dateiformat</summary><div class="pre" style="margin-top:6px">{ "termine": [ { "datum": "2026-12-03", "start": "09:00", "ende": "10:30", "betreff": "Leitungsrunde" } ],
+  "mails": [ { "betreff": "Rückfrage Controlling", "faellig": "2026-12-05", "id": "optional" } ] }</div></details>
+ </div></div>
+ </div>`;
+}
+
 /* ---------- Ansichten ---------- */
-let view='dashboard';
+let view='heute';
 const F={todos:{status:'aktiv',prio:'',project:''},followups:{status:'offen'},contacts:{role:'',dept:''},meetings:{when:'kommend'},projects:{status:'aktiv'},snippets:{cat:''}};
 const VIEWS={
+ heute:{label:'Heute',render:()=>heuteView()},
  dashboard:{label:'Übersicht',render(){
   const t=today(),ot=openTodos();
   const overdue=ot.filter(x=>x.due&&x.due<t);
@@ -366,7 +725,7 @@ const VIEWS={
    <div class="panel stat"><b>${week}</b><span>Sitzungen nächste 7 Tage</span></div></div>
   <div class="grid2">
    <div class="panel"><h3>Fällig bis übermorgen <span class="muted">${soon.length}</span></h3>
-    <form class="quick" id="quickAdd"><input id="qaTitle" placeholder="Schnell erfassen … (Enter)"><input id="qaDate" type="date" title="Fällig am"></form>
+    ${quickHTML()}
     ${listBox(soon.map(todoRow),'Nichts fällig. 👍')}</div>
    <div class="panel"><h3>Wiedervorlagen fällig <button class="btn sm" data-act="nav" data-v="followups">Alle</button></h3>${listBox(fus.map(fuRow),'Keine fälligen Wiedervorlagen.')}</div>
    <div class="panel"><h3>In Arbeit &amp; hohe Priorität</h3>${listBox([...working,...hot].map(todoRow),'Keine weiteren Aufgaben in Arbeit oder mit hoher Priorität.')}</div>
@@ -384,7 +743,7 @@ const VIEWS={
    ${sel('todos.prio',f.prio,[['','Alle Prioritäten'],['hoch','Hoch'],['mittel','Mittel'],['niedrig','Niedrig']])}
    ${sel('todos.project',f.project,[['','Alle Projekte'],['_none','Ohne Projekt'],...db.projects.map(p=>[p.id,p.name])])}
    <span class="muted">${l.length} Einträge</span></div>
-   <div class="panel"><form class="quick" id="quickAdd"><input id="qaTitle" placeholder="Neue Aufgabe … (Enter)"><input id="qaDate" type="date" title="Fällig am"></form>
+   <div class="panel">${quickHTML()}
    ${listBox(l.map(todoRow),'Keine Aufgaben in dieser Auswahl.')}</div>`;
  }},
  followups:{label:'Wiedervorlage',add:'followups',render(){
@@ -423,7 +782,8 @@ const VIEWS={
     <div class="name">${esc(s.title)}</div>${s.category?`<div><span class="badge">${esc(s.category)}</span></div>`:''}
     <div class="snip">${esc(s.text)}</div><div><button class="btn sm" data-act="copySnip" data-id="${s.id}">Kopieren</button></div></div>`).join('')}</div>`:'<div class="panel empty">Keine Textbausteine.</div>'}`;
  }},
- search:{label:'Suche',hidden:1,render(){return searchView($('#q').value.trim())}}
+ search:{label:'Suche',hidden:1,render(){return searchView($('#q').value.trim())}},
+ settings:{label:'Einstellungen',fixed:1,render:()=>settingsView()}
 };
 function sel(key,cur,opts){return`<select data-filter="${key}">${opts.map(([v,l])=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`).join('')}</select>`}
 function contactCard(c){
@@ -518,15 +878,18 @@ function searchView(q){
 
 /* ---------- Rendern ---------- */
 function render(){
- const t=today();
- const counts={todos:[openTodos().length,openTodos().some(x=>x.due&&x.due<t)],followups:[openFus().length,openFus().some(x=>x.due&&x.due<=t)],contacts:[db.contacts.length],projects:[db.projects.filter(p=>p.status==='aktiv').length],meetings:[db.meetings.filter(m=>m.date>=t).length],snippets:[db.snippets.length]};
- $('#nav').innerHTML=Object.entries(VIEWS).filter(([,v])=>!v.hidden).map(([k,v])=>`<button data-act="nav" data-v="${k}" class="${k===view?'on':''}">${v.label}${counts[k]?`<span class="cnt${counts[k][1]?' alert':''}">${counts[k][0]}</span>`:''}</button>`).join('');
+ const t=today();applySettings();
+ if(view!=='search'&&!isVisible(view))view=startView();
+ const counts={heute:[dayTodos(t).filter(x=>x.status!=='erledigt').length,suggestions().some(x=>x.cls==='danger')],todos:[openTodos().length,openTodos().some(x=>x.due&&x.due<t)],followups:[openFus().length,openFus().some(x=>x.due&&x.due<=t)],contacts:[db.contacts.length],projects:[db.projects.filter(p=>p.status==='aktiv').length],meetings:[db.meetings.filter(m=>m.date>=t).length],snippets:[db.snippets.length]};
+ $('#nav').innerHTML=Object.keys(VIEWS).filter(isVisible).map(k=>[k,VIEWS[k]]).map(([k,v])=>`<button data-act="nav" data-v="${k}" class="${k===view?'on':''}">${v.label}${counts[k]?`<span class="cnt${counts[k][1]?' alert':''}">${counts[k][0]}</span>`:''}</button>`).join('');
  const V=VIEWS[view];
- $('#title').textContent=view==='dashboard'?fmtLong(t):view==='search'?`Suche: „${$('#q').value.trim()}“`:V.label;
- $('#topActions').innerHTML=V.add?`<button class="btn primary" data-act="new" data-type="${V.add}">+ ${SCHEMA[V.add].neu}</button>`:'';
+ $('#title').textContent=view==='heute'?fmtLong(t):view==='search'?`Suche: „${$('#q').value.trim()}“`:V.label;
+ $('#topActions').innerHTML=view==='heute'?`<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="new" data-type="appointments">+ Termin</button><button class="btn primary" data-act="closeDay">Tag abschließen</button></span>`:V.add?`<button class="btn primary" data-act="new" data-type="${V.add}">+ ${SCHEMA[V.add].neu}</button>`:'';
  $('#view').innerHTML=V.render();
  const qa=$('#quickAdd');
- if(qa)qa.onsubmit=e=>{e.preventDefault();const v=$('#qaTitle').value.trim();if(!v)return;db.todos.push({id:uid(),created:t,title:v,due:$('#qaDate').value,priority:'mittel',status:'offen',projectId:F.todos.project&&F.todos.project!=='_none'&&view==='todos'?F.todos.project:'',contactId:'',notes:''});save();render();$('#qaTitle').focus();toast('Aufgabe angelegt')};
+ if(qa)qa.onsubmit=e=>{e.preventDefault();const v=$('#qaTitle').value.trim();if(!v)return;const du=parseInt($('#qaDur').value,10);
+  db.todos.push({id:uid(),created:t,title:v,due:$('#qaDate').value,duration:du>0?du:cfg().defaultDuration,plan:'',slot:null,source:'manuell',priority:'mittel',status:'offen',projectId:F.todos.project&&F.todos.project!=='_none'&&view==='todos'?F.todos.project:'',contactId:'',notes:''});
+  save();render();$('#qaTitle').focus();toast('In den Eingang gelegt')};
  sideNotes();
 }
 function sideNotes(){
@@ -545,8 +908,7 @@ function idb(mode,fn){return new Promise((res,rej)=>{const r=indexedDB.open(KEY,
 const idbGet=k=>idb('readonly',s=>s.get(k)).catch(()=>null);
 const idbSet=(k,v)=>idb('readwrite',s=>s.put(v,k)).catch(()=>{});
 const idbDel=k=>idb('readwrite',s=>s.delete(k)).catch(()=>{});
-const validData=d=>d&&typeof d==='object'&&TYPES.every(t=>Array.isArray(d[t]));
-const normalize=d=>Object.assign(blank(),d,{meta:d.meta||{}});
+const validData=d=>d&&typeof d==='object'&&Array.isArray(d.todos)&&Array.isArray(d.contacts);
 const hasUserData=()=>TYPES.some(t=>t!=='snippets'&&db[t].length);
 async function readFileData(){const txt=await (await fh.getFile()).text();if(!txt.trim())return null;const d=JSON.parse(txt);if(!validData(d))throw new Error('Datei hat kein gültiges Format');return d}
 function fail(e){if(e&&e.name==='NotAllowedError'){fileState='needsPermission'}else{fileState='error';fileErr=e&&e.message||String(e)}fileNotes()}
@@ -626,7 +988,19 @@ const A={
  detail(el){detail(el.dataset.type,el.dataset.id)},
  del(el){const{type,id}=el.dataset;if(!confirm(`${SCHEMA[type].one} wirklich löschen?`))return;db[type]=db[type].filter(x=>x.id!==id);save();closeModal();render();toast('Gelöscht')},
  close(){closeModal()},
- toggleTodo(el){const t=byId('todos',el.dataset.id);if(t.status==='erledigt'){t.status='offen';t.doneAt=''}else{t.status='erledigt';t.doneAt=today()}save();render();refreshDetail()},
+ toggleTodo(el){const t=byId('todos',el.dataset.id);if(t.status==='erledigt'){t.status='offen';t.doneAt=''}else{t.status='erledigt';t.doneAt=today();
+  const f=t.fuId&&byId('followups',t.fuId);if(f&&f.status!=='erledigt'){f.due=addDays(today(),7);toast('Nachgefasst. Nächste Wiedervorlage am '+fmt(f.due))}}save();render();refreshDetail()},
+ toToday(el){const t=byId('todos',el.dataset.id);t.plan=today();t.slot=null;save();render()},
+ toInbox(el){const t=byId('todos',el.dataset.id);t.plan='';t.slot=null;save();render()},
+ unslot(el){const t=byId('todos',el.dataset.id);t.slot=null;save();render()},
+ fuToToday(el){const f=byId('followups',el.dataset.id);db.todos.push({id:uid(),created:today(),title:'Nachfassen: '+f.what,due:'',duration:10,plan:today(),slot:null,source:'manuell',priority:'mittel',status:'offen',projectId:f.projectId||'',contactId:f.contactId||'',notes:f.party?'Ansprechpartner: '+f.party:'',fuId:f.id});save();render()},
+ slotNew(el){const m=+el.dataset.m,{e}=work();openForm('appointments',null,{date:today(),start:mh(m),end:mh(Math.min(e,m+60))})},
+ closeDay(){closeDay()},
+ closeDayApply(){closeDayApply()},
+ closeAll(el){$$('[data-close]').forEach(s=>s.value=el.dataset.v)},
+ setAccent(el){db.settings.accent=el.dataset.v;save();render()},
+ setTheme(el){db.settings.theme=el.dataset.v;save();render()},
+ outlookImport(){$('#outlookFile').click()},
  toggleFu(el){const f=byId('followups',el.dataset.id);f.status=f.status==='erledigt'?'offen':'erledigt';save();render();refreshDetail()},
  snooze(el){const f=byId('followups',el.dataset.id);f.due=addDays(f.due&&f.due>today()?f.due:today(),7);save();render();refreshDetail();toast('Wiedervorlage am '+fmt(f.due))},
  copySnip(el){copy(byId('snippets',el.dataset.id).text)},
@@ -657,26 +1031,49 @@ const A={
   fileNotes();
  },
  async fileDisconnect(){if(!confirm('Verbindung zur Datendatei trennen? Die Datei bleibt erhalten, gespeichert wird dann nur noch im Browser.'))return;fh=null;fileState='none';await idbDel('handle');closeModal();sideNotes();toast('Verbindung getrennt')},
- theme(){const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem(KEY+'-theme',r.dataset.theme)}catch(e){}}
+ theme(){const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;db.settings.theme=dark?'light':'dark';save();render()}
 };
 document.addEventListener('click',e=>{
+ if(suppressNext){suppressNext=false;e.preventDefault();e.stopPropagation();return}
  if(e.target.closest('a[href]'))return;
  const el=e.target.closest('[data-act]');if(!el)return;
  const fn=A[el.dataset.act];if(!fn)return;
  if(el.tagName!=='INPUT')e.preventDefault();
  fn(el,e);
 });
-document.addEventListener('change',e=>{const k=e.target.dataset.filter;if(!k)return;const[a,b]=k.split('.');F[a][b]=e.target.value;render()});
-$('#q').addEventListener('input',()=>{const v=$('#q').value.trim();if(v){if(view!=='search')prevView=view;view='search'}else view=prevView||'dashboard';render();$('#q').focus()});
-let prevView='dashboard';
+document.addEventListener('change',e=>{
+ const el=e.target;
+ if(el.dataset.set){const k=el.dataset.set;let v=el.value;
+  if(k==='defaultDuration'){v=parseInt(v,10);if(!(v>0))return render()}
+  if((k==='workStart'||k==='workEnd')&&!/^\d{2}:\d{2}$/.test(v))return render();
+  db.settings[k]=v;
+  if((k==='workStart'||k==='workEnd')&&hm(cfg().workEnd)<=hm(cfg().workStart)){alert('Das Ende der Arbeitszeit muss nach dem Beginn liegen.');delete db.settings[k]}
+  save();render();return}
+ if(el.dataset.mod){const h=new Set(cfg().hidden);el.checked?h.delete(el.dataset.mod):h.add(el.dataset.mod);db.settings.hidden=[...h];save();render();return}
+ const k=el.dataset.filter;if(!k)return;const[a,b]=k.split('.');F[a][b]=el.value;render()});
+document.addEventListener('input',e=>{const k=e.target.dataset.set;if(k==='title'||k==='subtitle'){db.settings[k]=e.target.value;applySettings()}});
+$('#q').addEventListener('input',()=>{const v=$('#q').value.trim();if(v){if(view!=='search')prevView=view;view='search'}else view=prevView||startView();render();$('#q').focus()});
+let prevView='';
+$('#outlookFile').addEventListener('change',async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ try{const r=importOutlook(JSON.parse(await file.text()));toast(`Outlook-Import: ${r.termine} Termine, ${r.mails} Mails neu${r.doppelt?`, ${r.doppelt} bereits vorhanden`:''}${r.ungueltig?`, ${r.ungueltig} ungültig`:''}`)}
+ catch(err){alert('Die Datei konnte nicht gelesen werden. Erwartet wird JSON im beschriebenen Format.')}
+});
 $('#importFile').addEventListener('change',async e=>{
  const file=e.target.files[0];e.target.value='';if(!file)return;
- try{const d=JSON.parse(await file.text());if(!TYPES.every(t=>Array.isArray(d[t])))throw new Error();
-  if(!confirm('Aktuelle Daten durch das Backup ersetzen?'))return;db=Object.assign(blank(),d,{meta:d.meta||{}});save();render();toast('Backup importiert')}
+ try{const d=JSON.parse(await file.text());if(!validData(d))throw new Error();
+  if(!confirm('Aktuelle Daten durch das Backup ersetzen?'))return;db=normalize(d);save();render();toast('Backup importiert')}
  catch(err){alert('Die Datei ist kein gültiges Backup dieses Tools.')}
 });
-document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)&&!$('#modal').open){e.preventDefault();$('#q').focus()}});
-try{const th=localStorage.getItem(KEY+'-theme');if(th)document.documentElement.dataset.theme=th}catch(e){}
+document.addEventListener('keydown',e=>{
+ if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)||$('#modal').open||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key==='/'){e.preventDefault();$('#q').focus()}
+ else if(e.key==='n'||e.key==='N'){e.preventDefault();
+  if(!$('#quickAdd')){view=isVisible('heute')?'heute':isVisible('todos')?'todos':view;$('#q').value='';render()}
+  if($('#quickAdd'))$('#qaTitle').focus();else openForm('todos',null)}
+});
+try{const th=localStorage.getItem(KEY+'-theme');if(th&&!db.settings.theme)db.settings.theme=th}catch(e){}
+view=startView();
 render();
 initFile();
 </script>
