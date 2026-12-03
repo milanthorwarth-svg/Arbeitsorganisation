@@ -155,6 +155,24 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
 .swatches{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sw{width:28px;height:28px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
 .sw.on{box-shadow:0 0 0 2px var(--text)}
+.docrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px dashed var(--line)}
+.docrow:last-of-type{border-bottom:0}
+.docrow .docpath{flex:1 1 200px;min-width:0;padding:4px 8px;border:1px solid var(--line);border-radius:7px;background:var(--panel);font-size:12.5px}
+.doclink{font-size:13.5px!important;font-weight:500}
+.fbox{border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.ckrow{display:flex;gap:8px;align-items:center;padding:3px 0}
+.ckrow input[type=text]{flex:1;min-width:0;padding:4px 8px;border:1px solid transparent;border-radius:6px;background:transparent}
+.ckrow input[type=text]:hover,.ckrow input[type=text]:focus{border-color:var(--line);background:var(--panel)}
+.ckrow.done input[type=text]{text-decoration:line-through;color:var(--muted)}
+.ckrow .x{border:0;background:transparent;color:var(--muted);cursor:pointer;padding:0 4px}
+.cknew{width:100%;margin-top:4px;padding:5px 8px;border:1px dashed var(--line);border-radius:7px;background:transparent}
+.monthhead{margin:18px 0 8px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline}
+.monthhead:first-child{margin-top:0}
+.result{white-space:pre-wrap;font-size:13px;margin-top:4px;padding:6px 9px;border-left:3px solid var(--accent);background:var(--panel2);border-radius:0 6px 6px 0}
+.snack{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:55;display:flex;gap:10px;align-items:center;background:var(--text);color:var(--bg);padding:8px 10px 8px 16px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100vw - 32px)}
+.snack span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
+.snack button{border:0;background:transparent;color:inherit;font-weight:600;cursor:pointer;padding:4px 8px;border-radius:6px;text-decoration:underline}
+.tplsteps{margin:4px 0 0;padding-left:18px;color:var(--muted);font-size:13px}
 .swatches input[type=color]{width:38px;height:30px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
 .seg button{border:0;background:var(--panel);padding:6px 12px;cursor:pointer}
@@ -253,7 +271,7 @@ const DEFAULT_SNIPPETS=[
 ];
 
 /* ---------- Daten ---------- */
-const TYPES=['todos','followups','contacts','projects','meetings','snippets','appointments'];
+const TYPES=['todos','followups','contacts','projects','meetings','snippets','appointments','templates'];
 const DEFAULT_SETTINGS={title:'Referenten-Cockpit',subtitle:'Klinik-Organisation',accent:'',theme:'system',hidden:[],start:'heute',workStart:'08:00',workEnd:'16:30',defaultDuration:30};
 function blank(){const d={meta:{},settings:{},importLog:[]};TYPES.forEach(t=>d[t]=[]);return d}
 function load(){
@@ -288,7 +306,10 @@ const SCHEMA={
   {k:'status',l:'Status',t:'select',o:[['offen','Offen'],['arbeit','In Arbeit'],['erledigt','Erledigt']],d:'offen'},
   {k:'projectId',l:'Projekt',t:'project'},
   {k:'contactId',l:'Kontakt',t:'contact'},
-  {k:'notes',l:'Notizen',t:'textarea'}]},
+  {k:'notes',l:'Notizen',t:'textarea'},
+  {k:'checklist',l:'Checkliste',t:'checklist'},
+  {k:'docs',l:'Dokumente',t:'docs'},
+  {k:'result',l:'Ergebnis / Notiz für später',t:'textarea',rows:2}]},
  followups:{neu:'Neue Wiedervorlage',one:'Wiedervorlage',fields:[
   {k:'what',l:'Thema (neutral)',t:'text',req:1,wide:1,ph:NEUTRAL_PH},
   {k:'party',l:'Ansprechpartner (Funktion / Stelle)',t:'text',ph:'z. B. Stationsleitung 3B, Controlling',list:()=>[...new Set([...ROLES,...db.followups.map(f=>f.party).filter(Boolean)])]},
@@ -297,7 +318,9 @@ const SCHEMA={
   {k:'due',l:'Nachfassen am',t:'date',d:()=>addDays(today(),7)},
   {k:'projectId',l:'Projekt',t:'project'},
   {k:'status',l:'Status',t:'select',o:[['offen','Offen'],['erledigt','Erhalten / erledigt']],d:'offen'},
-  {k:'notes',l:'Notizen',t:'textarea'}]},
+  {k:'notes',l:'Notizen',t:'textarea'},
+  {k:'docs',l:'Dokumente',t:'docs'},
+  {k:'result',l:'Ergebnis / Notiz für später',t:'textarea',rows:2}]},
  contacts:{neu:'Neuer Kontakt',one:'Kontakt',fields:[
   {k:'name',l:'Name (inkl. Titel)',t:'text',req:1},
   {k:'role',l:'Funktion',t:'text',list:()=>[...new Set([...ROLES,...db.contacts.map(c=>c.role).filter(Boolean)])]},
@@ -313,7 +336,8 @@ const SCHEMA={
   {k:'status',l:'Status',t:'select',o:[['aktiv','Aktiv'],['pausiert','Pausiert'],['abgeschlossen','Abgeschlossen']],d:'aktiv'},
   {k:'due',l:'Zieltermin',t:'date'},
   {k:'ownerId',l:'Ansprechpartner/in',t:'contact'},
-  {k:'description',l:'Ziel / Beschreibung',t:'textarea'}]},
+  {k:'description',l:'Ziel / Beschreibung',t:'textarea'},
+  {k:'docs',l:'Dokumente',t:'docs'}]},
  meetings:{neu:'Neue Sitzung',one:'Sitzung',fields:[
   {k:'gremium',l:'Gremium / Anlass',t:'text',req:1,list:()=>[...new Set([...GREMIEN,...db.meetings.map(m=>m.gremium)])]},
   {k:'projectId',l:'Projekt',t:'project'},
@@ -323,7 +347,8 @@ const SCHEMA={
   {k:'location',l:'Ort',t:'text'},
   {k:'participants',l:'Teilnehmende',t:'contacts'},
   {k:'agenda',l:'Tagesordnung',t:'textarea',rows:5},
-  {k:'minutes',l:'Protokoll / Notizen',t:'textarea',rows:5}]},
+  {k:'minutes',l:'Protokoll / Notizen',t:'textarea',rows:5},
+  {k:'docs',l:'Dokumente',t:'docs'}]},
  snippets:{neu:'Neuer Textbaustein',one:'Textbaustein',fields:[
   {k:'title',l:'Titel',t:'text',req:1},
   {k:'category',l:'Kategorie',t:'text',list:()=>[...new Set(['E-Mail','Termin','Protokoll','Stellungnahme',...db.snippets.map(s=>s.category).filter(Boolean)])]},
@@ -334,7 +359,15 @@ const SCHEMA={
   {k:'start',l:'Beginn',t:'time',req:1,d:()=>cfg().workStart},
   {k:'end',l:'Ende',t:'time',req:1},
   {k:'source',l:'Quelle',t:'select',o:[['manuell','Manuell'],['outlook','Outlook']],d:'manuell'}],
-  validate:o=>hm(o.end)>hm(o.start)?'':'Das Ende muss nach dem Beginn liegen.'}
+  validate:o=>hm(o.end)>hm(o.start)?'':'Das Ende muss nach dem Beginn liegen.'},
+ templates:{neu:'Neue Musteraufgabe',one:'Musteraufgabe',fields:[
+  {k:'title',l:'Titel der Aufgabe',t:'text',req:1,wide:1,ph:'z. B. Antrag Dienstreise, Beschaffungsantrag'},
+  {k:'category',l:'Kategorie',t:'text',list:()=>[...new Set(['Antrag','Beschaffung','Personal','Gremium','Bericht',...db.templates.map(x=>x.category).filter(Boolean)])]},
+  {k:'duration',l:'Geschätzte Dauer (Minuten)',t:'number',min:5,step:5,d:()=>cfg().defaultDuration},
+  {k:'priority',l:'Priorität',t:'select',o:[['hoch','Hoch'],['mittel','Mittel'],['niedrig','Niedrig']],d:'mittel'},
+  {k:'notes',l:'Hinweise (Zuständige, Fristen, Fallstricke)',t:'textarea',rows:4},
+  {k:'checklist',l:'Arbeitsschritte',t:'checklist',plain:1},
+  {k:'docs',l:'Dokumente (z. B. Antragsformular)',t:'docs'}]}
 };
 SCHEMA.meetings.validate=o=>o.time&&o.end&&hm(o.end)<=hm(o.time)?'Das Ende muss nach dem Beginn liegen.':'';
 SCHEMA.followups.validate=o=>o.what?'':'Bitte ein Thema angeben.';
@@ -348,10 +381,12 @@ function fieldHTML(f,v){
   case'contact':inp=`<select id="${id}"><option value="">–</option>${sortedContacts().map(c=>opt(c.id,esc(c.name)+(c.role?' · '+esc(c.role):''),v)).join('')}</select>`;break;
   case'project':inp=`<select id="${id}"><option value="">–</option>${db.projects.filter(p=>p.status!=='abgeschlossen'||p.id===v).map(p=>opt(p.id,esc(p.name),v)).join('')}</select>`;break;
   case'contacts':{const s=new Set(v||[]);inp=`<div class="checklist" id="${id}">${sortedContacts().map(c=>`<label><input type="checkbox" value="${c.id}"${s.has(c.id)?' checked':''}> ${esc(c.name)}</label>`).join('')||'<span class="muted">Noch keine Kontakte angelegt</span>'}</div>`;break}
+  case'docs':inp=`<div class="fbox" id="${id}"></div>`;break;
+  case'checklist':inp=`<div class="fbox" id="${id}"></div>`;break;
   default:{const list=f.list?(typeof f.list==='function'?f.list():f.list):null;
    inp=`<input id="${id}" type="${f.t}" value="${esc(v)}"${f.req?' required':''}${f.ph?` placeholder="${esc(f.ph)}"`:''}${f.min!=null?` min="${f.min}"`:''}${f.step?` step="${f.step}"`:''}${list?` list="dl_${f.k}"`:''}>`+(list?`<datalist id="dl_${f.k}">${list.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`:'')}
  }
- const wide=f.wide||f.t==='textarea'||f.t==='contacts';
+ const wide=f.wide||f.t==='textarea'||f.t==='contacts'||f.t==='docs'||f.t==='checklist';
  return`<div class="field${wide?' wide':''}"><label for="${id}">${esc(f.l)}${f.req?' *':''}</label>${inp}</div>`;
 }
 
@@ -362,13 +397,19 @@ function openForm(type,item,defaults={},after){
   <div class="mhead"><h2>${isNew?S.neu:S.one+' bearbeiten'}</h2><button type="button" class="btn sm" data-act="close">✕</button></div>
   <div class="mbody"><div class="form">${S.fields.map(f=>fieldHTML(f,val(f))).join('')}</div></div>
   <div class="mfoot">${isNew?'':`<button type="button" class="btn danger left" data-act="del" data-type="${type}" data-id="${cur.id}">Löschen</button>`}
+   ${type==='todos'&&!isNew?`<button type="button" class="btn" data-act="toTemplate" data-id="${cur.id}" title="Diese Aufgabe als wiederverwendbare Vorlage speichern">★ Als Musteraufgabe</button>`:''}
    <button type="button" class="btn" data-act="close">Abbrechen</button><button class="btn primary">Speichern</button></div></form>`);
+ const fd=S.fields.find(f=>f.t==='docs'),fc=S.fields.find(f=>f.t==='checklist');
+ formDocs=fd?clone(val(fd)||[]):[];formCheck=fc?clone(val(fc)||[]):[];formCheckPlain=!!(fc&&fc.plain);
+ if(fd)renderFormDocs();if(fc)renderFormCheck();
  setTimeout(()=>{const first=$('#form input:not([type=checkbox]),#form select');first&&first.focus()},30);
  $('#form').onsubmit=e=>{
   e.preventDefault();
   const o=item?{...item}:{id:uid(),created:today()};
   for(const f of S.fields){
    if(f.t==='contacts')o[f.k]=$$(`#f_${f.k} input:checked`).map(i=>i.value);
+   else if(f.t==='docs')o[f.k]=clone(formDocs);
+   else if(f.t==='checklist')o[f.k]=formCheck.filter(c=>c.text.trim()).map(c=>({...c,text:c.text.trim()}));
    else if(f.t==='number'){const n=parseInt($('#f_'+f.k).value,10);o[f.k]=n>0?n:''}
    else o[f.k]=$('#f_'+f.k).value.trim();
   }
@@ -376,7 +417,7 @@ function openForm(type,item,defaults={},after){
   if(type==='todos'&&item&&(o.plan!==item.plan||o.duration!==item.duration))o.slot=o.plan===item.plan?item.slot:null;
   if(type==='todos'&&o.slot!=null&&o.plan){const f=fitsSlot(o.plan,o.slot,o.duration||cfg().defaultDuration,o.id);if(!f)o.slot=null}
   if(type==='meetings'&&!o.decisions)o.decisions=[];
-  if(type==='todos')o.doneAt=o.status==='erledigt'?(o.doneAt||today()):'';
+  if(type==='todos'||type==='followups')o.doneAt=o.status==='erledigt'?(o.doneAt||today()):'';
   if(isNew)db[type].push(o);else Object.assign(item,o);
   save();closeModal();render();toast('Gespeichert');
   if(after)after(o);
@@ -411,6 +452,7 @@ function todoRow(t){
   t.projectId&&pName(t.projectId)?`<span>▸ ${esc(pName(t.projectId))}</span>`:'',
   t.contactId&&cName(t.contactId)?`<span>👤 ${esc(cName(t.contactId))}</span>`:'',
   durOf(t)?`<span class="dur">⏱ ${durTxt(durOf(t))}</span>`:'',
+  ckBadge(t),docsBadge('todos',t),
   !done&&t.plan===today()?'<span class="badge accent">Heute</span>':'',
   done&&t.doneAt?`<span>erledigt ${fmt(t.doneAt)}</span>`:''
  ].filter(Boolean).join('');
@@ -421,7 +463,7 @@ function todoRow(t){
 function fuRow(f){
  const done=f.status==='erledigt';const c=byId('contacts',f.contactId);
  const waited=f.since?diff(f.since,today()):null;
- const meta=[f.fromTodo?'<span title="Aus einer erledigten Aufgabe entstanden">↳ aus Aufgabe</span>':'',f.party?`<span>${esc(f.party)}</span>`:'',c?`<span>👤 ${esc(c.name)}</span>`:'',f.projectId&&pName(f.projectId)?`<span>▸ ${esc(pName(f.projectId))}</span>`:'',waited!==null&&!done?`<span>wartet seit ${waited} T</span>`:''].filter(Boolean).join('');
+ const meta=[docsBadge('followups',f),f.fromTodo?'<span title="Aus einer erledigten Aufgabe entstanden">↳ aus Aufgabe</span>':'',f.party?`<span>${esc(f.party)}</span>`:'',c?`<span>👤 ${esc(c.name)}</span>`:'',f.projectId&&pName(f.projectId)?`<span>▸ ${esc(pName(f.projectId))}</span>`:'',waited!==null&&!done?`<span>wartet seit ${waited} T</span>`:''].filter(Boolean).join('');
  const mail=c&&c.email&&!done?`<a class="btn sm" href="${mailto(c,f)}" title="Nachfrage per E-Mail">✉ Nachfassen</a>`:'';
  return`<div class="row${done?' done':''}"><input type="checkbox" title="Erhalten" data-act="toggleFu" data-id="${f.id}"${done?' checked':''}>
   <div class="grow" data-act="edit" data-type="followups" data-id="${f.id}"><div class="title">${esc(f.what)}</div>${meta?`<div class="meta">${meta}</div>`:''}</div>
@@ -484,6 +526,7 @@ function dayRow(t,mode,extra=''){
   t.source==='outlook'?'<span class="badge">Outlook</span>':'',
   mode==='today'&&t.slot!=null?`<span class="badge accent">${mh(t.slot)}–${mh(t.slot+blkDur(t))}</span>`:'',
   t.projectId&&pName(t.projectId)?`<span>▸ ${esc(pName(t.projectId))}</span>`:'',
+  ckBadge(t),docsBadge('todos',t),
   t.notes?`<span title="${esc(t.notes)}">📝 Notiz</span>`:''].filter(Boolean).join('');
  const btn=done?'':mode==='today'?`<button class="btn sm" data-act="toInbox" data-id="${t.id}" title="Zurück in den Eingang">↩ Eingang</button>`:`<button class="btn sm" data-act="toToday" data-id="${t.id}">→ Heute</button>`;
  return`<div class="row${done?' done':' drag'}"${done?'':` data-drag="${t.id}"`}><input type="checkbox" title="Erledigt" data-act="toggleTodo" data-id="${t.id}"${done?' checked':''}>
@@ -704,9 +747,106 @@ function settingsView(){
  </div>`;
 }
 
+/* ---------- Dokumente (Verknüpfung, keine Kopie) ---------- */
+// Gespeichert wird nur {id,name,path}; der Datei-Zugriff (File System Access Handle) liegt im IndexedDB dieses Browsers.
+const clone=x=>JSON.parse(JSON.stringify(x||[]));
+const docHandles=new Map();
+let formDocs=[],formCheck=[],formCheckPlain=false;
+async function getDocHandle(id){if(docHandles.has(id))return docHandles.get(id);const h=await idbGet('doc:'+id);if(h)docHandles.set(id,h);return h}
+async function storeDocHandle(id,h){docHandles.set(id,h);await idbSet('doc:'+id,h)}
+function allDocs(){const out=[...formDocs];for(const t of ['todos','followups','projects','meetings','templates'])for(const o of db[t])for(const d of o.docs||[])out.push(d);return out}
+const findDoc=id=>allDocs().find(d=>d.id===id)||{id,name:'Dokument',path:''};
+function docsView(docs,editable){
+ return docs.map(d=>`<div class="docrow"><button type="button" class="linkbtn doclink" data-act="openDoc" data-doc="${d.id}" title="Öffnen">📄 ${esc(d.name)}</button>
+  ${editable?`<input class="docpath" data-docpath="${d.id}" placeholder="Ablageort notieren (optional), z. B. S:\\Anträge\\" value="${esc(d.path||'')}"><button type="button" class="btn sm" data-act="removeDoc" data-doc="${d.id}" title="Verknüpfung entfernen (Datei bleibt erhalten)">✕</button>`:d.path?`<span class="hint">${esc(d.path)}</span>`:''}</div>`).join('');
+}
+function docsBadge(type,o){const n=(o.docs||[]).length;return n?`<button class="linkbtn" data-act="docsOf" data-type="${type}" data-id="${o.id}" title="${esc(o.docs.map(d=>d.name).join(', '))}">📎 ${n}</button>`:''}
+function ckBadge(o){const l=o.checklist||[];if(!l.length)return'';const d=l.filter(c=>c.done).length;return`<span class="${d===l.length?'':'muted'}">☑ ${d}/${l.length}</span>`}
+function renderFormDocs(){
+ const box=$('#f_docs');if(!box)return;
+ box.innerHTML=(formDocs.length?docsView(formDocs,true):'<div class="hint" style="padding:4px 0">Noch keine Dokumente.</div>')
+  +`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:6px 0 2px">`
+  +(FS_OK?`<button type="button" class="btn sm" data-act="addDoc">📎 Datei verknüpfen</button><span class="hint">Die Datei bleibt, wo sie ist. Das Cockpit merkt sich nur die Verknüpfung.</span>`
+   :`<input id="docManual" class="docpath" placeholder="Dateiname oder Ablageort"><button type="button" class="btn sm" data-act="addDocManual">Hinzufügen</button><span class="hint">Direktes Öffnen geht nur in Chrome/Edge.</span>`)
+  +`</div>`;
+}
+function renderFormCheck(){
+ const box=$('#f_checklist');if(!box)return;
+ box.innerHTML=formCheck.map(c=>`<div class="ckrow${c.done&&!formCheckPlain?' done':''}">${formCheckPlain?'<span class="muted">•</span>':`<input type="checkbox" data-ck="${c.id}"${c.done?' checked':''}>`}<input type="text" data-cktext="${c.id}" value="${esc(c.text)}"><button type="button" class="x" data-act="removeCk" data-ck="${c.id}" title="Entfernen">✕</button></div>`).join('')
+  +`<input id="ckNew" class="cknew" placeholder="${formCheckPlain?'Arbeitsschritt hinzufügen … (Enter)':'Punkt hinzufügen … (Enter)'}">`;
+}
+async function openDoc(id){
+ const meta=findDoc(id);
+ if(!FS_OK){toast(meta.path?'Ablageort: '+meta.path:'Öffnen geht nur in Chrome/Edge');return}
+ const h=await getDocHandle(id);
+ if(!h){if(confirm(`„${meta.name}“ ist in diesem Browser nicht verknüpft${meta.path?` (Ablageort: ${meta.path})`:''}.\n\nJetzt die Datei auswählen und neu verknüpfen?`))await relinkDoc(id);return}
+ try{
+  if(h.queryPermission&&await h.queryPermission({mode:'read'})!=='granted'&&await h.requestPermission({mode:'read'})!=='granted')return;
+  const file=await h.getFile();const url=URL.createObjectURL(file);setTimeout(()=>URL.revokeObjectURL(url),120000);
+  if(/^(application\/pdf|image\/|text\/plain)/.test(file.type)){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.click();return}
+  modal(`<div class="mhead"><h2>${esc(file.name)}</h2><button class="btn sm" data-act="close">✕</button></div>
+   <div class="mbody"><p>Dateien wie Word oder Excel kann der Browser nicht direkt im zugehörigen Programm öffnen.</p>
+   <p class="muted">Am besten öffnest du das Original am Ablageort, dann bearbeitest du direkt die richtige Datei.${meta.path?`<br>Ablageort: <b>${esc(meta.path)}</b>`:''}</p></div>
+   <div class="mfoot">${meta.path?`<button class="btn" data-act="copyPath" data-doc="${id}">Ablageort kopieren</button>`:''}<a class="btn" href="${url}" download="${esc(file.name)}">Kopie herunterladen</a><button class="btn primary" data-act="close">OK</button></div>`);
+ }catch(e){
+  if(e.name==='NotFoundError'){if(confirm(`„${meta.name}“ wurde nicht gefunden (verschoben, umbenannt oder gelöscht?).\n\nJetzt neu verknüpfen?`))await relinkDoc(id)}
+  else if(e.name!=='AbortError')alert('Die Datei konnte nicht geöffnet werden: '+e.message);
+ }
+}
+async function relinkDoc(id){
+ try{const[h]=await showOpenFilePicker();await storeDocHandle(id,h);
+  for(const d of allDocs())if(d.id===id)d.name=h.name;save();renderFormDocs();toast('Neu verknüpft: '+h.name)}
+ catch(e){if(e.name!=='AbortError')alert(e.message)}
+}
+function showDocs(type,id){
+ const o=byId(type,id);if(!o||!o.docs||!o.docs.length)return;
+ if(o.docs.length===1)return openDoc(o.docs[0].id);
+ modal(`<div class="mhead"><h2>Dokumente</h2><button class="btn sm" data-act="close">✕</button></div><div class="mbody">${docsView(o.docs)}</div>`);
+}
+
+/* ---------- Archiv & Musteraufgaben ---------- */
+function archiveRow(i){
+ const o=i.o,isTodo=i.kind==='todos';const c=o.contactId&&cName(o.contactId);
+ const meta=[`<span class="badge">${i.date?fmt(i.date):'–'}</span>`,isTodo?'':'<span class="badge">Wiedervorlage</span>',
+  o.party?`<span>${esc(o.party)}</span>`:'',c?`<span>👤 ${esc(c)}</span>`:'',o.projectId&&pName(o.projectId)?`<span>▸ ${esc(pName(o.projectId))}</span>`:'',
+  durOf(o)?`<span>⏱ ${durTxt(durOf(o))}</span>`:'',ckBadge(o),docsBadge(i.kind,o)].filter(Boolean).join('');
+ return`<div class="row"><div class="grow" data-act="edit" data-type="${i.kind}" data-id="${o.id}"><div class="title">${esc(isTodo?o.title:o.what)}</div><div class="meta">${meta}</div>
+  ${o.result?`<div class="result">${esc(o.result)}</div>`:''}</div>
+  <div class="side">${o.result?'':`<button class="btn sm" data-act="resultNote" data-type="${i.kind}" data-id="${o.id}">✎ Ergebnis</button>`}
+  <button class="btn sm" data-act="redo" data-type="${i.kind}" data-id="${o.id}" title="Als neue, offene Aufgabe anlegen">↻ Erneut anlegen</button>
+  ${isTodo?`<button class="btn sm" data-act="toTemplate" data-id="${o.id}">★ Als Musteraufgabe</button>`:''}</div></div>`;
+}
+function templateCard(x){
+ const steps=x.checklist||[];
+ return`<div class="panel card" data-act="edit" data-type="templates" data-id="${x.id}">
+  <div class="name">${esc(x.title)}</div>
+  <div class="meta">${x.category?`<span class="badge">${esc(x.category)}</span>`:''}${durOf(x)?`<span>⏱ ${durTxt(durOf(x))}</span>`:''}${steps.length?`<span>${steps.length} Schritte</span>`:''}</div>
+  ${steps.length?`<ol class="tplsteps">${steps.slice(0,4).map(c=>`<li>${esc(c.text)}</li>`).join('')}${steps.length>4?'<li>…</li>':''}</ol>`:''}
+  ${(x.docs||[]).length?`<div>${docsView(x.docs)}</div>`:''}
+  <div style="margin-top:6px"><button class="btn sm primary" data-act="fromTemplate" data-id="${x.id}">＋ Aufgabe daraus anlegen</button></div></div>`;
+}
+const freshCheck=l=>(l||[]).map(c=>({id:uid(),text:c.text,done:false}));
+function newTodoFrom(src,extra={}){
+ openForm('todos',null,Object.assign({title:src.title||src.what||'',duration:src.duration||cfg().defaultDuration,priority:src.priority||'mittel',
+  notes:src.notes||'',projectId:src.projectId||'',contactId:src.contactId||'',checklist:freshCheck(src.checklist),docs:clone(src.docs),status:'offen',plan:'',result:''},extra));
+}
+let snackT;
+function snack(html){let el=$('#snack');if(!el){el=document.createElement('div');el.id='snack';el.className='snack';document.body.appendChild(el)}
+ el.innerHTML=html;el.hidden=false;clearTimeout(snackT);snackT=setTimeout(()=>{el.hidden=true},8000)}
+function hideSnack(){const el=$('#snack');if(el)el.hidden=true}
+function resultNote(type,id){
+ const o=byId(type,id);if(!o)return;hideSnack();
+ modal(`<form id="resForm"><div class="mhead"><h2>Ergebnis notieren</h2><button type="button" class="btn sm" data-act="close">✕</button></div>
+  <div class="mbody"><div class="muted" style="margin-bottom:8px">${esc(o.title||o.what)}</div>
+  <div class="field"><label for="resText">Was sollte ich mir für das nächste Mal merken? (Ergebnis, Ansprechpartner, Fallstricke)</label><textarea id="resText" rows="4">${esc(o.result||'')}</textarea></div></div>
+  <div class="mfoot"><button type="button" class="btn" data-act="close">Abbrechen</button><button class="btn primary">Speichern</button></div></form>`);
+ setTimeout(()=>$('#resText')&&$('#resText').focus(),30);
+ $('#resForm').onsubmit=e=>{e.preventDefault();o.result=$('#resText').value.trim();save();closeModal();render();toast('Notiz gespeichert')};
+}
+
 /* ---------- Ansichten ---------- */
 let view='heute';
-const F={todos:{status:'aktiv',prio:'',project:''},followups:{status:'offen'},contacts:{role:'',dept:''},meetings:{when:'kommend'},projects:{status:'aktiv'},snippets:{cat:''}};
+const F={archive:{range:'',project:'',q:''},templates:{cat:''},todos:{status:'aktiv',prio:'',project:''},followups:{status:'offen'},contacts:{role:'',dept:''},meetings:{when:'kommend'},projects:{status:'aktiv'},snippets:{cat:''}};
 const VIEWS={
  heute:{label:'Heute',render:()=>heuteView()},
  dashboard:{label:'Übersicht',render(){
@@ -752,6 +892,28 @@ const VIEWS={
   return`<div class="bar">${sel('followups.status',f.status,[['offen','Offen'],['erledigt','Erhalten'],['','Alle']])}
    <span class="muted">Was schuldet mir wer bis wann?</span></div>
    <div class="panel">${listBox(l.map(fuRow),'Keine Wiedervorlagen. Lege eine an, sobald du auf eine Zuarbeit wartest.')}</div>`;
+ }},
+ templates:{label:'Musteraufgaben',add:'templates',render(){
+  const f=F.templates;let l=[...db.templates].sort((a,b)=>a.title.localeCompare(b.title,'de'));if(f.cat)l=l.filter(x=>x.category===f.cat);
+  const cats=[...new Set(db.templates.map(x=>x.category).filter(Boolean))].sort();
+  return`<div class="bar">${sel('templates.cat',f.cat,[['','Alle Kategorien'],...cats.map(c=>[c,c])])}<span class="muted">Wiederkehrende Aufgaben mit Arbeitsschritten und passenden Dokumenten</span></div>
+   ${l.length?`<div class="cards">${l.map(templateCard).join('')}</div>`:'<div class="panel empty">Noch keine Musteraufgaben. Lege eine an (z. B. „Antrag Dienstreise“ mit Formular) oder speichere eine erledigte Aufgabe im Archiv als Musteraufgabe.</div>'}`;
+ }},
+ archive:{label:'Archiv',render(){
+  const f=F.archive,T=today();
+  let items=[...db.todos.filter(t=>t.status==='erledigt').map(t=>({kind:'todos',o:t,date:t.doneAt||t.plan||t.created||''})),
+   ...db.followups.filter(x=>x.status==='erledigt').map(x=>({kind:'followups',o:x,date:x.doneAt||x.due||x.since||''}))];
+  if(f.range){const from=f.range==='year'?T.slice(0,4)+'-01-01':addDays(T,-(+f.range));items=items.filter(i=>i.date>=from)}
+  if(f.project)items=items.filter(i=>i.o.projectId===f.project);
+  if(f.q){const n=f.q.toLowerCase();items=items.filter(i=>Object.values(i.o).some(v=>typeof v==='string'&&v.toLowerCase().includes(n))||(i.o.checklist||[]).some(c=>c.text.toLowerCase().includes(n))||(i.o.docs||[]).some(d=>(d.name+' '+(d.path||'')).toLowerCase().includes(n)))}
+  items.sort((a,b)=>b.date.localeCompare(a.date));
+  const groups=[];for(const i of items){const k=i.date.slice(0,7);let g=groups[groups.length-1];if(!g||g.k!==k){g={k,items:[]};groups.push(g)}g.items.push(i)}
+  const mName=k=>k?new Date(k+'-15T12:00:00').toLocaleDateString('de-DE',{month:'long',year:'numeric'}):'Ohne Datum';
+  return`<div class="bar">${sel('archive.range',f.range,[['','Gesamter Zeitraum'],['30','Letzte 30 Tage'],['90','Letzte 3 Monate'],['year','Dieses Jahr']])}
+   ${sel('archive.project',f.project,[['','Alle Projekte'],...db.projects.map(p=>[p.id,p.name])])}
+   <input data-filter="archive.q" value="${esc(f.q)}" placeholder="Im Archiv suchen … (Enter)" style="flex:1 1 200px;min-width:0">
+   <span class="muted">${items.length} Einträge</span></div>
+   ${groups.length?groups.map(g=>`<div class="monthhead"><span>${mName(g.k)}</span><span class="muted" style="font-weight:400">${g.items.length}</span></div><div class="panel"><div class="list">${g.items.map(archiveRow).join('')}</div></div>`).join(''):'<div class="panel empty">Nichts gefunden. Erledigte Aufgaben und Wiedervorlagen landen automatisch hier.</div>'}`;
  }},
  contacts:{label:'Kontakte',add:'contacts',render(){
   const f=F.contacts;let l=sortedContacts();
@@ -842,6 +1004,7 @@ function detail(type,id){
      <div class="side">${t?'':`<button class="btn sm" data-act="decTodo" data-id="${id}" data-d="${d.id}">→ Aufgabe</button>`}<button class="btn sm" data-act="decDel" data-id="${id}" data-d="${d.id}" title="Entfernen">✕</button></div></div>`}),'Noch keine Beschlüsse erfasst.')}</div>`;
   actions=`<button class="btn" data-act="copyMinutes" data-id="${id}">Protokoll kopieren</button>`;
  }
+ if(o.docs&&o.docs.length)body+=`<div class="sec">Dokumente</div><div class="box" style="padding:4px 12px">${docsView(o.docs)}</div>`;
  modal(`<div class="mhead"><h2>${title}</h2><button class="btn sm" data-act="close">✕</button></div>
   <div class="mbody">${body}</div>
   <div class="mfoot"><span class="left" style="display:flex;gap:8px;flex-wrap:wrap">${actions}</span><button class="btn primary" data-act="edit" data-type="${type}" data-id="${id}">Bearbeiten</button></div>`);
@@ -865,13 +1028,14 @@ function minutesText(m){
 /* ---------- Suche ---------- */
 function searchView(q){
  const n=q.toLowerCase();const hit=o=>Object.values(o).some(v=>typeof v==='string'&&v.toLowerCase().includes(n));
- const t=sortTodos(db.todos.filter(hit)),f=db.followups.filter(hit),c=sortedContacts().filter(hit),p=db.projects.filter(hit),m=db.meetings.filter(x=>hit(x)||(x.decisions||[]).some(hit)).sort(meetSort).reverse(),s=db.snippets.filter(hit);
+ const t=sortTodos(db.todos.filter(hit)),f=db.followups.filter(hit),c=sortedContacts().filter(hit),p=db.projects.filter(hit),m=db.meetings.filter(x=>hit(x)||(x.decisions||[]).some(hit)).sort(meetSort).reverse(),s=db.snippets.filter(hit),tp=db.templates.filter(hit);
  const sec=(lab,inner,len)=>len?`<div class="panel" style="margin-bottom:14px"><h3>${lab} <span class="muted">${len}</span></h3>${inner}</div>`:'';
- const total=t.length+f.length+c.length+p.length+m.length+s.length;
+ const total=t.length+f.length+c.length+p.length+m.length+s.length+tp.length;
  return total?sec('Aufgaben',listBox(t.map(todoRow)),t.length)+sec('Wiedervorlagen',listBox(f.map(fuRow)),f.length)
   +(c.length?`<div class="sec">Kontakte</div><div class="cards" style="margin-bottom:14px">${c.map(contactCard).join('')}</div>`:'')
   +(p.length?`<div class="sec">Projekte</div><div class="cards" style="margin-bottom:14px">${p.map(projectCard).join('')}</div>`:'')
   +sec('Sitzungen',listBox(m.map(meetRow)),m.length)
+  +(tp.length?`<div class="sec">Musteraufgaben</div><div class="cards" style="margin-bottom:14px">${tp.map(templateCard).join('')}</div>`:'')
   +sec('Textbausteine',listBox(s.map(x=>`<div class="row"><div class="grow" data-act="edit" data-type="snippets" data-id="${x.id}"><div class="title">${esc(x.title)}</div></div><div class="side"><button class="btn sm" data-act="copySnip" data-id="${x.id}">Kopieren</button></div></div>`)),s.length)
   :`<div class="panel empty">Keine Treffer für „${esc(q)}“.</div>`;
 }
@@ -880,7 +1044,7 @@ function searchView(q){
 function render(){
  const t=today();applySettings();
  if(view!=='search'&&!isVisible(view))view=startView();
- const counts={heute:[dayTodos(t).filter(x=>x.status!=='erledigt').length,suggestions().some(x=>x.cls==='danger')],todos:[openTodos().length,openTodos().some(x=>x.due&&x.due<t)],followups:[openFus().length,openFus().some(x=>x.due&&x.due<=t)],contacts:[db.contacts.length],projects:[db.projects.filter(p=>p.status==='aktiv').length],meetings:[db.meetings.filter(m=>m.date>=t).length],snippets:[db.snippets.length]};
+ const counts={templates:[db.templates.length],heute:[dayTodos(t).filter(x=>x.status!=='erledigt').length,suggestions().some(x=>x.cls==='danger')],todos:[openTodos().length,openTodos().some(x=>x.due&&x.due<t)],followups:[openFus().length,openFus().some(x=>x.due&&x.due<=t)],contacts:[db.contacts.length],projects:[db.projects.filter(p=>p.status==='aktiv').length],meetings:[db.meetings.filter(m=>m.date>=t).length],snippets:[db.snippets.length]};
  $('#nav').innerHTML=Object.keys(VIEWS).filter(isVisible).map(k=>[k,VIEWS[k]]).map(([k,v])=>`<button data-act="nav" data-v="${k}" class="${k===view?'on':''}">${v.label}${counts[k]?`<span class="cnt${counts[k][1]?' alert':''}">${counts[k][0]}</span>`:''}</button>`).join('');
  const V=VIEWS[view];
  $('#title').textContent=view==='heute'?fmtLong(t):view==='search'?`Suche: „${$('#q').value.trim()}“`:V.label;
@@ -988,8 +1152,10 @@ const A={
  detail(el){detail(el.dataset.type,el.dataset.id)},
  del(el){const{type,id}=el.dataset;if(!confirm(`${SCHEMA[type].one} wirklich löschen?`))return;db[type]=db[type].filter(x=>x.id!==id);save();closeModal();render();toast('Gelöscht')},
  close(){closeModal()},
- toggleTodo(el){const t=byId('todos',el.dataset.id);if(t.status==='erledigt'){t.status='offen';t.doneAt=''}else{t.status='erledigt';t.doneAt=today();
-  const f=t.fuId&&byId('followups',t.fuId);if(f&&f.status!=='erledigt'){f.due=addDays(today(),7);toast('Nachgefasst. Nächste Wiedervorlage am '+fmt(f.due))}}save();render();refreshDetail()},
+ toggleTodo(el){const t=byId('todos',el.dataset.id);if(t.status==='erledigt'){t.status='offen';t.doneAt='';hideSnack()}else{t.status='erledigt';t.doneAt=today();
+  const f=t.fuId&&byId('followups',t.fuId);if(f&&f.status!=='erledigt'){f.due=addDays(today(),7);toast('Nachgefasst. Nächste Wiedervorlage am '+fmt(f.due))}
+  else snack(`<span>✓ ${esc(t.title)}</span><button data-act="resultNote" data-type="todos" data-id="${t.id}">Ergebnis notieren</button><button data-act="toggleTodo" data-id="${t.id}">Rückgängig</button>`)}
+  save();render();refreshDetail()},
  waitFor(el){const t=byId('todos',el.dataset.id);if(!t)return;const T=today();
   openForm('followups',null,{what:t.title,since:T,due:addDays(T,7),contactId:t.contactId||'',projectId:t.projectId||''},f=>{
    f.fromTodo=t.id;t.status='erledigt';t.doneAt=T;save();render();refreshDetail();toast('Aufgabe erledigt, Wiedervorlage am '+fmt(f.due))})},
@@ -1004,7 +1170,23 @@ const A={
  setAccent(el){db.settings.accent=el.dataset.v;save();render()},
  setTheme(el){db.settings.theme=el.dataset.v;save();render()},
  outlookImport(){$('#outlookFile').click()},
- toggleFu(el){const f=byId('followups',el.dataset.id);f.status=f.status==='erledigt'?'offen':'erledigt';save();render();refreshDetail()},
+ toggleFu(el){const f=byId('followups',el.dataset.id);if(f.status==='erledigt'){f.status='offen';f.doneAt='';hideSnack()}else{f.status='erledigt';f.doneAt=today();
+  snack(`<span>✓ ${esc(f.what)}</span><button data-act="resultNote" data-type="followups" data-id="${f.id}">Ergebnis notieren</button><button data-act="toggleFu" data-id="${f.id}">Rückgängig</button>`)}
+  save();render();refreshDetail()},
+ resultNote(el){resultNote(el.dataset.type,el.dataset.id)},
+ redo(el){const o=byId(el.dataset.type,el.dataset.id);if(!o)return;
+  if(el.dataset.type==='followups')openForm('followups',null,{what:o.what,party:o.party||'',contactId:o.contactId||'',projectId:o.projectId||'',docs:clone(o.docs),notes:o.notes||''});
+  else newTodoFrom(o)},
+ toTemplate(el){const t=byId('todos',el.dataset.id);if(!t)return;
+  openForm('templates',null,{title:t.title,duration:t.duration||cfg().defaultDuration,priority:t.priority||'mittel',notes:[t.notes,t.result].filter(Boolean).join('\n\n'),checklist:freshCheck(t.checklist),docs:clone(t.docs)},()=>toast('Musteraufgabe gespeichert'))},
+ fromTemplate(el){const x=byId('templates',el.dataset.id);if(x)newTodoFrom(x)},
+ docsOf(el){showDocs(el.dataset.type,el.dataset.id)},
+ openDoc(el){openDoc(el.dataset.doc)},
+ async addDoc(){try{const hs=await showOpenFilePicker({multiple:true});for(const h of hs){const id=uid();await storeDocHandle(id,h);formDocs.push({id,name:h.name,path:''})}renderFormDocs()}catch(e){if(e.name!=='AbortError')alert(e.message)}},
+ addDocManual(){const v=$('#docManual').value.trim();if(!v)return;const name=v.split(/[\\/]/).pop()||v;formDocs.push({id:uid(),name,path:v});renderFormDocs()},
+ removeDoc(el){formDocs=formDocs.filter(d=>d.id!==el.dataset.doc);renderFormDocs()},
+ copyPath(el){copy(findDoc(el.dataset.doc).path||'')},
+ removeCk(el){formCheck=formCheck.filter(c=>c.id!==el.dataset.ck);renderFormCheck()},
  snooze(el){const f=byId('followups',el.dataset.id);f.due=addDays(f.due&&f.due>today()?f.due:today(),7);save();render();refreshDetail();toast('Wiedervorlage am '+fmt(f.due))},
  copySnip(el){copy(byId('snippets',el.dataset.id).text)},
  copyMinutes(el){copy(minutesText(byId('meetings',el.dataset.id)))},
@@ -1046,6 +1228,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
  const el=e.target;
+ if(el.dataset.ck&&el.type==='checkbox'){const c=formCheck.find(x=>x.id===el.dataset.ck);if(c){c.done=el.checked;el.closest('.ckrow').classList.toggle('done',el.checked)}return}
  if(el.dataset.set){const k=el.dataset.set;let v=el.value;
   if(k==='defaultDuration'){v=parseInt(v,10);if(!(v>0))return render()}
   if((k==='workStart'||k==='workEnd')&&!/^\d{2}:\d{2}$/.test(v))return render();
@@ -1054,7 +1237,10 @@ document.addEventListener('change',e=>{
   save();render();return}
  if(el.dataset.mod){const h=new Set(cfg().hidden);el.checked?h.delete(el.dataset.mod):h.add(el.dataset.mod);db.settings.hidden=[...h];save();render();return}
  const k=el.dataset.filter;if(!k)return;const[a,b]=k.split('.');F[a][b]=el.value;render()});
-document.addEventListener('input',e=>{const k=e.target.dataset.set;if(k==='title'||k==='subtitle'){db.settings[k]=e.target.value;applySettings()}});
+document.addEventListener('input',e=>{
+ const dp=e.target.dataset.docpath;if(dp){const d=formDocs.find(x=>x.id===dp);if(d)d.path=e.target.value.trim();return}
+ const ct=e.target.dataset.cktext;if(ct){const c=formCheck.find(x=>x.id===ct);if(c)c.text=e.target.value;return}
+ const k=e.target.dataset.set;if(k==='title'||k==='subtitle'){db.settings[k]=e.target.value;applySettings()}});
 $('#q').addEventListener('input',()=>{const v=$('#q').value.trim();if(v){if(view!=='search')prevView=view;view='search'}else view=prevView||startView();render();$('#q').focus()});
 let prevView='';
 $('#outlookFile').addEventListener('change',async e=>{
@@ -1069,6 +1255,9 @@ $('#importFile').addEventListener('change',async e=>{
  catch(err){alert('Die Datei ist kein gültiges Backup dieses Tools.')}
 });
 document.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&e.target.id==='ckNew'){e.preventDefault();const v=e.target.value.trim();if(v){formCheck.push({id:uid(),text:v,done:false});renderFormCheck();$('#ckNew').focus()}return}
+ if(e.key==='Enter'&&(e.target.id==='docManual')){e.preventDefault();A.addDocManual();return}
+ if(e.key==='Enter'&&e.target.dataset&&(e.target.dataset.cktext||e.target.dataset.docpath)){e.preventDefault();return}
  if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)||$('#modal').open||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.key==='/'){e.preventDefault();$('#q').focus()}
  else if(e.key==='n'||e.key==='N'){e.preventDefault();
