@@ -173,6 +173,14 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
 .snack span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
 .snack button{border:0;background:transparent;color:inherit;font-weight:600;cursor:pointer;padding:4px 8px;border-radius:6px;text-decoration:underline}
 .tplsteps{margin:4px 0 0;padding-left:18px;color:var(--muted);font-size:13px}
+.pbar{flex:0 0 120px;height:8px;border-radius:4px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+.pbar>i{display:block;height:100%;background:var(--accent)}
+.pbar.full>i{background:var(--ok,var(--accent))}
+.prun{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.psteps{list-style:none;margin:6px 0 2px;padding:0;font-size:13px}
+.psteps li{display:flex;gap:8px;align-items:center;padding:2px 0}
+.psteps li.done span.t{color:var(--muted);text-decoration:line-through}
+.psteps li.cur span.t{font-weight:600}
 .swatches input[type=color]{width:38px;height:30px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
 .seg button{border:0;background:var(--panel);padding:6px 12px;cursor:pointer}
@@ -816,6 +824,20 @@ function archiveRow(i){
   <button class="btn sm" data-act="redo" data-type="${i.kind}" data-id="${o.id}" title="Als neue, offene Aufgabe anlegen">↻ Erneut anlegen</button>
   ${isTodo?`<button class="btn sm" data-act="toTemplate" data-id="${o.id}">★ Als Musteraufgabe</button>`:''}</div></div>`;
 }
+function runRow(t){
+ const l=t.checklist||[],n=l.filter(c=>c.done).length,pct=l.length?Math.round(n/l.length*100):0,done=t.status==='erledigt';
+ const cur=l.find(c=>!c.done),last=l.filter(c=>c.done&&c.doneAt).map(c=>c.doneAt).sort().pop();
+ const open=openRuns.has(t.id);
+ const state=done?`abgeschlossen${t.doneAt?' '+fmt(t.doneAt):''}`:cur?`jetzt: <b>${esc(cur.text)}</b>`:'alle Schritte erledigt';
+ return`<div class="row${done?' done':''}"><div class="grow">
+  <div class="prun"><span class="title" data-act="edit" data-type="todos" data-id="${t.id}" style="cursor:pointer">${esc(t.title)}</span>
+   <span class="pbar${n===l.length&&l.length?' full':''}" title="${pct} %"><i style="width:${pct}%"></i></span><span class="muted">${n}/${l.length}</span></div>
+  <div class="meta"><span>${state}</span>${last&&!done?`<span>letzter Schritt ${fmt(last)}</span>`:''}${t.due&&!done?due(t.due):''}${docsBadge('todos',t)}
+   <button class="linkbtn" data-act="runOpen" data-id="${t.id}">${open?'▾ Schritte':'▸ Schritte'}</button></div>
+  ${open?`<ol class="psteps">${l.map(c=>`<li class="${c.done?'done':c===cur?'cur':''}"><input type="checkbox" data-act="stepToggle" data-id="${t.id}" data-ck="${c.id}"${c.done?' checked':''}><span class="t">${esc(c.text)}</span>${c.done&&c.doneAt?`<span class="muted">${fmt(c.doneAt)}</span>`:''}</li>`).join('')}</ol>`:''}</div>
+  <div class="side">${!done&&cur?`<button class="btn sm primary" data-act="nextStep" data-id="${t.id}" title="${esc(cur.text)} abhaken">✓ Nächster Schritt</button>`:''}
+   ${!done&&!cur?`<button class="btn sm primary" data-act="toggleTodo" data-id="${t.id}">Abschließen</button>`:''}</div></div>`;
+}
 function templateCard(x){
  const steps=x.checklist||[];
  return`<div class="panel card" data-act="edit" data-type="templates" data-id="${x.id}">
@@ -826,9 +848,9 @@ function templateCard(x){
   <div style="margin-top:6px"><button class="btn sm primary" data-act="fromTemplate" data-id="${x.id}">＋ Aufgabe daraus anlegen</button></div></div>`;
 }
 const freshCheck=l=>(l||[]).map(c=>({id:uid(),text:c.text,done:false}));
-function newTodoFrom(src,extra={}){
+function newTodoFrom(src,extra={},tplId=''){
  openForm('todos',null,Object.assign({title:src.title||src.what||'',duration:src.duration||cfg().defaultDuration,priority:src.priority||'mittel',
-  notes:src.notes||'',projectId:src.projectId||'',contactId:src.contactId||'',checklist:freshCheck(src.checklist),docs:clone(src.docs),status:'offen',plan:'',result:''},extra));
+  notes:src.notes||'',projectId:src.projectId||'',contactId:src.contactId||'',checklist:freshCheck(src.checklist),docs:clone(src.docs),status:'offen',plan:'',result:''},extra),tplId?o=>{o.templateId=tplId;save();render()}:undefined);
 }
 let snackT;
 function snack(html){let el=$('#snack');if(!el){el=document.createElement('div');el.id='snack';el.className='snack';document.body.appendChild(el)}
@@ -846,7 +868,8 @@ function resultNote(type,id){
 
 /* ---------- Ansichten ---------- */
 let view='heute';
-const F={archive:{range:'',project:'',q:''},templates:{cat:''},todos:{status:'aktiv',prio:'',project:''},followups:{status:'offen'},contacts:{role:'',dept:''},meetings:{when:'kommend'},projects:{status:'aktiv'},snippets:{cat:''}};
+const openRuns=new Set();
+const F={vorgaenge:{status:'laufend'},archive:{range:'',project:'',q:''},templates:{cat:''},todos:{status:'aktiv',prio:'',project:''},followups:{status:'offen'},contacts:{role:'',dept:''},meetings:{when:'kommend'},projects:{status:'aktiv'},snippets:{cat:''}};
 const VIEWS={
  heute:{label:'Heute',render:()=>heuteView()},
  dashboard:{label:'Übersicht',render(){
@@ -892,6 +915,17 @@ const VIEWS={
   return`<div class="bar">${sel('followups.status',f.status,[['offen','Offen'],['erledigt','Erhalten'],['','Alle']])}
    <span class="muted">Was schuldet mir wer bis wann?</span></div>
    <div class="panel">${listBox(l.map(fuRow),'Keine Wiedervorlagen. Lege eine an, sobald du auf eine Zuarbeit wartest.')}</div>`;
+ }},
+ vorgaenge:{label:'Vorgänge',render(){
+  const f=F.vorgaenge;
+  let l=db.todos.filter(t=>t.templateId||(t.checklist||[]).length>=2);
+  if(f.status==='laufend')l=l.filter(t=>t.status!=='erledigt');else if(f.status==='fertig')l=l.filter(t=>t.status==='erledigt');
+  const groups=new Map();
+  for(const t of l){const x=t.templateId&&byId('templates',t.templateId);const k=x?x.id:'_';if(!groups.has(k))groups.set(k,{name:x?x.title:'Weitere Aufgaben mit Checkliste',runs:[]});groups.get(k).runs.push(t)}
+  const gs=[...groups.entries()].sort(([a,A],[b,B])=>(a==='_')-(b==='_')||A.name.localeCompare(B.name,'de'));
+  return`<div class="bar">${sel('vorgaenge.status',f.status,[['laufend','Laufend'],['fertig','Abgeschlossen'],['','Alle']])}<span class="muted">Fortschritt von Aufgaben aus Musteraufgaben (je Durchlauf eine Aufgabe)</span></div>
+   ${gs.length?gs.map(([,g])=>`<div class="monthhead"><span>${esc(g.name)}</span><span class="muted" style="font-weight:400">${g.runs.length}</span></div><div class="panel"><div class="list">${sortTodos(g.runs).map(runRow).join('')}</div></div>`).join('')
+    :'<div class="panel empty">Keine Vorgänge in dieser Auswahl. Lege unter „Musteraufgaben“ eine Vorlage mit den Prozessschritten als Checkliste an und starte mit „＋ Aufgabe daraus anlegen“ einen Durchlauf.</div>'}`;
  }},
  templates:{label:'Musteraufgaben',add:'templates',render(){
   const f=F.templates;let l=[...db.templates].sort((a,b)=>a.title.localeCompare(b.title,'de'));if(f.cat)l=l.filter(x=>x.category===f.cat);
@@ -1044,7 +1078,7 @@ function searchView(q){
 function render(){
  const t=today();applySettings();
  if(view!=='search'&&!isVisible(view))view=startView();
- const counts={templates:[db.templates.length],heute:[dayTodos(t).filter(x=>x.status!=='erledigt').length,suggestions().some(x=>x.cls==='danger')],todos:[openTodos().length,openTodos().some(x=>x.due&&x.due<t)],followups:[openFus().length,openFus().some(x=>x.due&&x.due<=t)],contacts:[db.contacts.length],projects:[db.projects.filter(p=>p.status==='aktiv').length],meetings:[db.meetings.filter(m=>m.date>=t).length],snippets:[db.snippets.length]};
+ const counts={vorgaenge:[db.todos.filter(x=>x.status!=='erledigt'&&(x.templateId||(x.checklist||[]).length>=2)).length],templates:[db.templates.length],heute:[dayTodos(t).filter(x=>x.status!=='erledigt').length,suggestions().some(x=>x.cls==='danger')],todos:[openTodos().length,openTodos().some(x=>x.due&&x.due<t)],followups:[openFus().length,openFus().some(x=>x.due&&x.due<=t)],contacts:[db.contacts.length],projects:[db.projects.filter(p=>p.status==='aktiv').length],meetings:[db.meetings.filter(m=>m.date>=t).length],snippets:[db.snippets.length]};
  $('#nav').innerHTML=Object.keys(VIEWS).filter(isVisible).map(k=>[k,VIEWS[k]]).map(([k,v])=>`<button data-act="nav" data-v="${k}" class="${k===view?'on':''}">${v.label}${counts[k]?`<span class="cnt${counts[k][1]?' alert':''}">${counts[k][0]}</span>`:''}</button>`).join('');
  const V=VIEWS[view];
  $('#title').textContent=view==='heute'?fmtLong(t):view==='search'?`Suche: „${$('#q').value.trim()}“`:V.label;
@@ -1176,10 +1210,15 @@ const A={
  resultNote(el){resultNote(el.dataset.type,el.dataset.id)},
  redo(el){const o=byId(el.dataset.type,el.dataset.id);if(!o)return;
   if(el.dataset.type==='followups')openForm('followups',null,{what:o.what,party:o.party||'',contactId:o.contactId||'',projectId:o.projectId||'',docs:clone(o.docs),notes:o.notes||''});
-  else newTodoFrom(o)},
+  else newTodoFrom(o,{},o.templateId||'')},
  toTemplate(el){const t=byId('todos',el.dataset.id);if(!t)return;
   openForm('templates',null,{title:t.title,duration:t.duration||cfg().defaultDuration,priority:t.priority||'mittel',notes:[t.notes,t.result].filter(Boolean).join('\n\n'),checklist:freshCheck(t.checklist),docs:clone(t.docs)},()=>toast('Musteraufgabe gespeichert'))},
- fromTemplate(el){const x=byId('templates',el.dataset.id);if(x)newTodoFrom(x)},
+ fromTemplate(el){const x=byId('templates',el.dataset.id);if(x)newTodoFrom(x,{},x.id)},
+ nextStep(el){const t=byId('todos',el.dataset.id);const c=t&&(t.checklist||[]).find(x=>!x.done);if(!c)return;c.done=true;c.doneAt=today();save();
+  if((t.checklist||[]).every(x=>x.done)&&t.status!=='erledigt')snack(`<span>Alle Schritte erledigt: ${esc(t.title)}</span><button data-act="toggleTodo" data-id="${t.id}">Vorgang abschließen</button>`);
+  else toast('✓ '+c.text);render()},
+ stepToggle(el){const t=byId('todos',el.dataset.id);const c=t&&(t.checklist||[]).find(x=>x.id===el.dataset.ck);if(!c)return;c.done=!c.done;c.doneAt=c.done?today():'';save();render()},
+ runOpen(el){const id=el.dataset.id;openRuns.has(id)?openRuns.delete(id):openRuns.add(id);render()},
  docsOf(el){showDocs(el.dataset.type,el.dataset.id)},
  openDoc(el){openDoc(el.dataset.doc)},
  async addDoc(){try{const hs=await showOpenFilePicker({multiple:true});for(const h of hs){const id=uid();await storeDocHandle(id,h);formDocs.push({id,name:h.name,path:''})}renderFormDocs()}catch(e){if(e.name!=='AbortError')alert(e.message)}},
@@ -1228,7 +1267,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
  const el=e.target;
- if(el.dataset.ck&&el.type==='checkbox'){const c=formCheck.find(x=>x.id===el.dataset.ck);if(c){c.done=el.checked;el.closest('.ckrow').classList.toggle('done',el.checked)}return}
+ if(el.dataset.ck&&el.type==='checkbox'){const c=formCheck.find(x=>x.id===el.dataset.ck);if(c){c.done=el.checked;c.doneAt=el.checked?today():'';el.closest('.ckrow').classList.toggle('done',el.checked)}return}
  if(el.dataset.set){const k=el.dataset.set;let v=el.value;
   if(k==='defaultDuration'){v=parseInt(v,10);if(!(v>0))return render()}
   if((k==='workStart'||k==='workEnd')&&!/^\d{2}:\d{2}$/.test(v))return render();
