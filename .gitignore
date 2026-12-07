@@ -1,3 +1,6 @@
 # Backups mit persönlichen Daten nie ins Repo
 referenten-cockpit-backup-*.json
 *.json
+
+# Prozessdiagramme (können interne Abläufe enthalten) nie ins öffentliche Repo
+*.bpmn
